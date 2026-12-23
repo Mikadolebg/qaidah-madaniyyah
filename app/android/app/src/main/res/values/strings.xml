@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">القاعدة المدنية</string>
+    <string name="title_activity_main">القاعدة المدنية</string>
+    <string name="package_name">org.qaidah.madaniyyah</string>
+    <string name="custom_url_scheme">org.qaidah.madaniyyah</string>
+</resources>

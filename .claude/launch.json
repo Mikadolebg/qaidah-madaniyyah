@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"livre","runtimeExecutable":"npm","runtimeArgs":["--prefix","app","run","dev","--","--port","5188","--strictPort"],"port":5188},{"name":"site-final","runtimeExecutable":"npm","runtimeArgs":["--prefix","app","run","preview","--","--port","5189","--strictPort"],"port":5189}]}

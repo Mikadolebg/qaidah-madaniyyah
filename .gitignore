@@ -1,0 +1,15 @@
+# Fabriqués par les commandes de build
+*.apk
+*.aab
+node_modules/
+dist/
+*.log
+
+# Propre à chaque ordinateur
+.claude/settings.local.json
+local.properties
+.DS_Store
+Thumbs.db
+
+# Plantage du terminal Git Bash
+*.stackdump

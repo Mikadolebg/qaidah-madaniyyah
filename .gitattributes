@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.pdf binary
+*.mp3 binary
+*.png binary
+*.webp binary
+*.jar binary
+# pages et données générées : inutile d'afficher leurs différences
+app/public/pages/**/*.svg -diff linguist-generated
+app/public/data/book.json -diff linguist-generated

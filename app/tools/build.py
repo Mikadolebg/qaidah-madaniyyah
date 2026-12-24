@@ -7,7 +7,7 @@ if __name__=='__main__':
     todo=sorted((p for p in range(1,101) if p not in EMPTY),key=lambda p:-(83<=p<=87))
     with ProcessPoolExecutor(5) as ex: Z=list(ex.map(build_pages.one,todo))
     P=sorted((z[0] for z in Z),key=lambda q:q['n']); rep=sorted(z[1] for z in Z if z[1])
-    book=dict(pages=P,chapters=[dict(n=n,page=pg,t=dict(ar=a,en=e,fr=f)) for n,pg,a,e,f in CH])
+    book=dict(pages=P,chapters=[dict(n=n,page=pg) for n,pg,*_ in CH])
     json.dump(book,open(OUT,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
     X=[u for q in P for u in q['u'] if u['k'] in('cell','word')]
     print('pages',len(P),'cases/mots',len(X),'avec lettres suivies',sum('st' in u for u in X),'sans fr',sum('fr' not in u['b'] for u in X),'sans audio',sum(not u['a'] for u in X),'Ko',os.path.getsize(OUT)//1000)

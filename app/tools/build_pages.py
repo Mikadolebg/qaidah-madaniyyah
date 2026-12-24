@@ -1,5 +1,6 @@
 import json,sys,os,re,unicodedata; S=sys.argv[1]; sys.path.insert(0,S+'/scripts'); sys.stdout.reconfigure(encoding='utf-8')
 import align as AL,boxes as BX,textpages as TP; from lex import *
+FINE=json.load(open(S+'/seg_fine.json')) # bornes completes, utilisees seulement a la sortie
 from align import G,TXT,items,dp,chars,inbox,MK
 W_,H_=481.89,680.315
 pc=lambda b:[round(100*b[0]/W_,2),round(100*b[1]/H_,2),round(100*b[2]/W_,2),round(100*b[3]/H_,2)]
@@ -22,25 +23,21 @@ def quizkey(p,it,row,rowlen,col):
     if p in(20,): return None
     if 16<=p<=19: return f'l{row}'
     if p in(24,25,27,28,30,31,33,34): return it['tx'] if col==rowlen-1 else None
-    return unicodedata.normalize('NFC',it['tx'])
+    return unicodedata.normalize('NFC',it['tx']).replace('ءَا','آ') # page 92 : deux graphies du meme son
 def exercise(p):
     It=items(p); ch=chars(p); K={}
-    for r in('abdullah','ibraheem'):
+    for r in('abdullah',):
         if f'{p:03d}' not in G[r]: continue
         sg=G[r][f'{p:03d}']['seg']; a=asr(r,p)
-        if (p,r)==(75,'ibraheem'): # ce recitateur lit chaque exemple deux fois : en liaison, puis a l'arret
-            z=[i for i,x in enumerate(a) if AL.norm(x).startswith('عند')]+[len(a)]; assert len(z)==25 and z[4]>33,z
-            ks=[1,1,1]+[q for i in range(4) for q in (1,(z[i+1] if i<3 else 33)-z[i]-1)]+[1]+[z[4+2*i+2]-z[4+2*i] for i in range(10)]
-            assert sum(ks)==len(sg) and len(ks)==len(It); K[r]=(ks,0,sg,a); continue
-        J=[dict(i,exp=k) for i,k in zip(It,K['abdullah'][0])] if r=='ibraheem' and not a and len(sg)==len(G['abdullah'][f'{p:03d}']['seg']) else It
-        ks,lead,tail,_=dp(J,sg,a); K[r]=(ks,lead,sg,a)
+        J=It
+        ks,lead,tail,_=AL.run2(p,It,sg,a) if a else dp(J,sg,a); K[r]=(ks,lead,sg,a)
     T={l:BX.titles(l,p) for l in('en','fr')}; hf=BX.heads('fr',p); he=BX.heads('en',p); U=[]; nt=nl=nh=0; row=-1; ly=None; col=0; words=[]; rs=[]
     cells=[i for i in It if i['k'] in('cell','word')]; ry=lambda i:round(i['box'][1])
     for n,it in enumerate(It):
-        k,b=it['k'],it['box']; u=dict(k=k,tx=it['tx'],g=it['g'],b={},a={})
+        k,b=it['k'],it['box']; u=dict(k=k,tx=it['tx'],g=it['g'],b={},a=[])
         for r,(ks,lead,sg,a) in K.items():
             s=lead+sum(ks[:n]); 
-            if ks[n]: u['a'][r]=sg[s:s+ks[n]]
+            if ks[n]: u['a']=FINE[r][f'{p:03d}']['seg'][s:s+ks[n]]
         if k=='head':
             u['b']['ar']=[pc(b)]; u['tx']=''
             if he: u['b']['en']=[pc(he)]
@@ -86,7 +83,7 @@ def exercise(p):
             for (n,_),b in zip(q,BX.snap(p,[f for _,f in q])): U[n]['b']['fr']=[pc(b)]
     return U,list(K)
 LET='ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي'.split()
-ab=lambda s:{'abdullah':s}
+ab=lambda s:s
 def table11(sg,a):
     """page 11 : 4 segments d'introduction, puis 5 par lettre (la lettre ; son nom ; son son), puis les notes"""
     names=[i for i,x in enumerate(a) if 'اسمه' in x]; assert names==[5+5*i for i in range(28)],names
@@ -111,9 +108,19 @@ def stairs(sg):
     return U
 text=AL.text
 def textpage(p):
-    a=asr('abdullah',p); sg=G['abdullah'][f'{p:03d}']['seg']; U=[]
+    a=asr('abdullah',p); sg=FINE['abdullah'][f'{p:03d}']['seg']; U=[]
     if p==10: assert len(sg)==27; return stairs(sg),['abdullah'],27,27
     al=TP.align(p,sg,a) if a else [[[s],[],'',0] for s in sg]
+    if p>=13 and p!=100 and a: # « الباب ... » et le nom du chapitre : cadres de l'en-tete
+        from titles import BAB,NAMES,chapter
+        hd=AL.heads(chars(p)); H=['الباب '+BAB[chapter(p)],NAMES[chapter(p)]]
+        if len(hd)>=2:
+            for i in range(2):
+                for w in range(2):
+                    if AL.sim(a[i],H[w])>.6 and (i==0 or not al[i][1] or p not in OPENERS): al[i][1]=[hd[w][1]]; break
+    for i,b in HAND.get(p,{}).items(): al[i][1]=[b]
+    if p==100: # « صفحة » s'allume sur le numero qui suit
+        for i in(8,21,49,57): al[i][1]=al[i+1][1]
     mid=[]
     if p==11 and a: mid=table11(sg,a)
     if p==98 and a and len(sg)>=25 and N98 is not None:
@@ -123,9 +130,12 @@ def textpage(p):
     T=[(i,dict(k='text',tx='',g=0,b={'ar':[pc(b) for b in x[1]]} if x[1] else {},a=ab(x[0]))) for i,x in enumerate(al)]
     U=[u for i,u in T if i<used[0]]+mid+[u for i,u in T if i>=used[1]] if mid else [u for _,u in T]
     return U,['abdullah'],sum(1 for x in al if x[1]),len(al)
+OPENERS={13,21,35,43,51,61,65,69,73,77,81,89,97}
+NUM8={**{2*i+1:[404 if i<9 else 396,129.7+27*i,22 if i<9 else 30,24.8] for i in range(10)},18:[74.3,345.7,324.4,24.8],22:[396,399.7,30,24.8]} # page 8 : les chiffres sont decales dans le texte du PDF
+HAND={3:{0:[105,122,274,92],1:[128,224,232,42],2:[122,292,242,62],3:[225,484,36,22],4:[172,504,158,40],5:[176,542,128,20]},5:{0:[160,64,165,28],7:[226,262,112,22],22:[211,516,19,26],23:[94,512,116,34],24:[100,546,112,16]},8:NUM8,14:{73:[106,601.2,9,20.9]},22:{8:[278,130.9,113,20.9],9:[212,111.4,29,20.9],10:[112,111.4,98,20.9]},36:{17:[225,246.9,10,21.7],18:[212.5,246.9,8,21.7],19:[200,246.9,8,21.7],24:[138,295.7,55,21.7],25:[414.9,318.7,11,21.7]},100:{72:[276,580,129,16],**{i:[305,594,71,12] for i in range(73,79)},79:[144,580,50,16],80:[91,580,52,16]}} # textes calligraphies, absents du texte du PDF
 N98=4 # page 98 : quatre phrases, puis les 24 nombres
 def one(p):
     c=max([n for n,pg,*_ in CH if pg<=p] or [0])
-    if f'{p:03d}' not in G['abdullah']: return dict(n=p,ch=c,readers=[],u=[]),None
-    if p in TXT: U,R,ok,n=textpage(p); return dict(n=p,ch=c,readers=R,u=U),(p,ok,n)
-    U,R=exercise(p); return dict(n=p,ch=c,readers=R,u=U),None
+    if f'{p:03d}' not in G['abdullah']: return dict(n=p,ch=c,sound=False,u=[]),None
+    if p in TXT: U,R,ok,n=textpage(p); return dict(n=p,ch=c,sound=True,u=U),(p,ok,n)
+    U,R=exercise(p); return dict(n=p,ch=c,sound=True,u=U),None

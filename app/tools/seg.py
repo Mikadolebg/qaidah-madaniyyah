@@ -20,8 +20,7 @@ def an(x):
         else: out.append(s[:])
     out=[s for s in out if s[1]-s[0]>=9]
     return r,n,round(m/100,2),round(float(fl)),round(float(pk)),[[round(a/100,2),round(b/100,2)] for a,b in out]
-L=[(r,f[:3]) for r in ('abdullah','ibraheem') for f in sorted(os.listdir(f'{A}/{r}'))]
+L=[(r,f[:3]) for r in ('abdullah',) for f in sorted(os.listdir(f'{A}/{r}'))]
 with ThreadPoolExecutor(4) as ex: R=list(ex.map(an,L))
-json.dump({r:{x[1]:{'dur':x[2],'seg':x[5]} for x in R if x[0]==r} for r in ('abdullah','ibraheem')},open(S+'/seg.json','w'))
-d={(x[0],x[1]):len(x[5]) for x in R}
-print('page: abdullah/ibraheem',[(n,d.get(('abdullah',n)),d.get(('ibraheem',n))) for n in sorted({x[1] for x in R})])
+json.dump({r:{x[1]:{'dur':x[2],'seg':x[5]} for x in R if x[0]==r} for r in ('abdullah',)},open(S+'/seg.json','w'))
+print('segments',sum(len(x[5]) for x in R),'sur',len(R),'pages')

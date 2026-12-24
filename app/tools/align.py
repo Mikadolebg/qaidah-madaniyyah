@@ -72,7 +72,7 @@ def heads(ch):
     o=[]
     for q,_ in gr:
         x0,x1=min(c[1] for c in q),max(c[2] for c in q); o.append((text(q),[round(x0-10,1),24,round(x1-x0+20,1),20]))
-    o.sort(key=lambda h:0 if 'الباب' in norm(h[0]) or 'باب' in norm(h[0]) or 'بابل' in norm(h[0]) else 1); return o
+    o.sort(key=lambda h:0 if 'باب' in re.sub(r'(.)\1',r'\1',norm(h[0])) else 1); return o
 IT={16:[4,4,6,4,4,4,4],17:[4]*8,18:[4]*6,19:[4,4,4,4,5,4,4]}
 def items(p):
     ch=chars(p); R=C['ar1'][str(p)]; o=[]; h=heads(ch); g=0
@@ -84,7 +84,8 @@ def items(p):
         wide=[b for b in row if b[2]>45]
         if row[0][3]<45:
             b=wide[0]; b=[b[0],b[1],b[2],b[3]]; t=text(inbox(ch,b)); lab=b[3]<30
-            if len(wide)==2: # entete de colonnes
+            if len(wide)==2 and p==94: b=max(wide,key=lambda x:x[2]); t=text(inbox(ch,b)); lab=True # l'autre cadre est le symbole « ١ - س »
+            elif len(wide)==2: # entete de colonnes
                 for b in wide: o.append(dict(k='label',tx=text(inbox(ch,b)),box=b,exp=1,g=g))
                 intable=True; continue
             if not lab or intable or g<0: g+=1; intable=False
@@ -126,6 +127,9 @@ def items(p):
         z=next(i for i in range(1,len(o)-1) if o[i]['k']==o[i+1]['k']=='label' and abs(o[i]['box'][1]-o[i+1]['box'][1])<3); q=4 if p==75 else 8
         lb=o[z:z+2]; wd=o[z+2:z+2+q]; o[z:z+2+q]=[y for i,w in enumerate(wd) for y in (dict(lb[i%2]),w)]
         if p==75: o[z-1]=dict(o[z-1],exp=0)
+        if p==75: # second tableau : chaque exemple est relu a l'arret
+            seen=[i for i,y in enumerate(o) if y['k']=='word'][4:]
+            for i in seen: o[i]=dict(o[i],exp=o[i]['exp']+1)
     if wi: print('!! page',p,'mots restants',wi)
     return o
 def dp(It,seg,asr):
@@ -150,14 +154,54 @@ def dp(It,seg,asr):
     end=min(range(max(0,N-2),N+1),key=lambda j:F[M][j]+(N-j)*1.0); ks=[]; j=end
     for i in range(M,0,-1): k=B[i][j]; ks.append(k); j-=k
     return ks[::-1],j,N-end,F[M][end]
+def phrases(p,It):
+    """remplace chaque en-tete par les phrases exactes que le recitateur peut lire ; chacune est facultative"""
+    from titles import TITLES,BAB,NAMES,chapter
+    c=chapter(p); H=['الباب '+BAB[c],NAMES[c]]; T=list(TITLES.get(p,[])); o=[]
+    heads=[i for i,x in enumerate(It) if x['k']=='head']; tl=[i for i,x in enumerate(It) if x['k'] in('title','label')]; assert len(heads)==2 and len(tl)==len(T),(p,len(heads),len(tl),len(T))
+    same=bool(T) and T[0].split('/')[-1]==H[1] and '/' not in T[0]   # titre identique au nom du chapitre : il va sur le titre
+    for i,x in enumerate(It):
+        if i in heads: o.append(dict(x,ph=H[heads.index(i)],it=i,dup=same and heads.index(i)==1))
+        elif i in tl: o+=[dict(x,ph=q,it=i,dup=False) for q in T[tl.index(i)].split('/')]
+        else: o.append(dict(x,it=i))
+    return o
+def dp2(It,seg,asr,p=0):
+    """alignement sur la transcription : un titre n'est place que s'il est entendu"""
+    N,M=len(seg),len(It); dur=[b-a for a,b in seg]; gap=[seg[i+1][0]-seg[i][1] for i in range(N-1)]+[3]; med=sorted(gap)[N//2]; INF=1e9
+    F=[[INF]*(N+1) for _ in range(M+1)]; B=[[0]*(N+1) for _ in range(M+1)]; F[0][0]=0
+    for j in range(1,3):
+        if j<=N and dur[j-1]<.35: F[0][j]=F[0][j-1]+.6   # bruit avant le debut
+    tot=sum(i['exp'] for i in It if 'ph' not in i) or 1; cum=0; hs=sum('ph' in i for i in It)
+    for i,it in enumerate(It):
+        e=it['exp']; ph=it.get('ph'); jn=it['k']=='join'; mid=cum*N/tot; cum+=0 if ph else e; w=18+hs*2+.08*N
+        lo,hi=(0,1) if ph else (0,12 if it.get('whole') else 3) if jn else (1,max(e+3,int(e*1.45)+1))
+        for j in range(max(0,int(mid-w)),min(N,int(mid+w))+1):
+            if F[i][j]>=INF: continue
+            for k in range(lo,hi+1):
+                if j+k>N: break
+                l=j+k-1
+                if ph: c=(.0 if it['dup'] else .35) if k==0 else (.25 if it['dup'] else 0)+3.2*(.62-sim(asr[l],ph))
+                elif k==0: c=0 if e==0 else 1.2
+                elif jn: s=max(sim(' '.join(asr[j:l+1]),x) for x in (it.get('opts') or [it['tx']])); c=.35+(k-1)*(.12 if it.get('whole') else .55)+.9*sum(len(norm(x))<3 for x in asr[j:l+1])+2.6*(.62-s)
+                else:
+                    c=abs(k-e)*(5 if p==75 else 1.7 if e<9 else .7 if p<80 else .4)-min(.5,max(-.3,(gap[l]-med)*.5))+(.5 if e>1 and dur[l]<max(dur[j:l+1])*.8 else 0)-sim(asr[l],it['tx'])*(1.6 if e>2 else .2)
+                    c+=1.5*sum(heading(x) for x in asr[j:l+1])
+                if F[i][j]+c<F[i+1][j+k]: F[i+1][j+k]=F[i][j]+c; B[i+1][j+k]=k
+    end=min(range(max(0,N-2),N+1),key=lambda j:F[M][j]+sum(.4 if dur[q]<.35 or 'نانسي' in asr[q] else 4 for q in range(j,N))); ks=[]; j=end
+    for i in range(M,0,-1): k=B[i][j]; ks.append(k); j-=k
+    return ks[::-1],j,N-end,F[M][end]
+def heading(x): return any(w in norm(x) for w in('الباب','الدرس','امثله','اشكالال','عندالو','رسمالمصحف','قراءتها'))
+def run2(p,It,seg,asr):
+    Q=phrases(p,It); ks,lead,tail,c=dp2(Q,seg,asr,p); out=[0]*len(It)
+    for q,k in zip(Q,ks): out[q['it']]+=k
+    return out,lead,tail,c
 def run(p,r,asr):
     It=items(p); sg=G[r][f'{p:03d}']['seg']
-    if (p,r)==(75,'ibraheem'): n=len(G['abdullah']['075']['seg']); sg=sg[-n:]; asr=asr and asr[-n:]
     ks,lead,tail,cost=dp(It,sg,asr); return It,ks,lead,tail,cost
 if __name__=='__main__':
     P=[p for p in range(15,100) if p not in TXT and f'{p:03d}' in G['abdullah']]; bad=[]; ok=0
     for p in P:
-        for r in ('abdullah','ibraheem'):
+        for r in ('abdullah',):
             if f'{p:03d}' not in G[r]: continue
             f=f'{S}/asr/{r}_{p:03d}.json'; asr=json.load(open(f,encoding='utf-8')) if os.path.exists(f) else None
             It,ks,lead,tail,cost=run(p,r,asr); d=[(i['tx'][:12],i['exp'],k) for i,k in zip(It,ks) if k!=i['exp'] and i['k']!='join' and not(i['k'] in('head','title','label') and not asr and k in(0,1,2))]

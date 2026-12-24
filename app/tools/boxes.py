@@ -42,7 +42,10 @@ def titles(l,p):
             if not o or b[1]-o[-1][1]>14: o.append(b)
         return o
     big=lambda b:[b[0]-13,b[1]-2,b[2]+26,b[3]+4]
-    return [big(b) for b in uniq([b for b in q if 28<=b[3]<=50 and b[1]<560])],uniq([b for b in q if 17<=b[3]<28])
+    T=[big(b) for b in uniq([b for b in q if 28<=b[3]<=50 and b[1]<560])]
+    if p==94: T=[[50.1,70.8,378.3,38.8]]+T   # premier titre dessine plus petit que les autres
+    inside=lambda b:b[1]<90 or any(t[1]<b[1]+b[3]/2<t[1]+t[3] for t in T)   # un cadre interieur au titre n'est pas une etiquette
+    return T,[b for b in uniq([b for b in q if 17<=b[3]<28]) if not inside(b)]
 def heads(l,p):
     if l=='fr':
         r=sorted([[g['rect'].x0,24,g['rect'].width,19] for g in FRD[p].get_drawings() if g['rect'].y1<46 and g['rect'].width>60],key=lambda b:b[2]); return (r[0],r[-1]) if r else (None,None)

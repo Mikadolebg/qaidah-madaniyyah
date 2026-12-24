@@ -1,12 +1,12 @@
 import json,sys,os,re,unicodedata; S=sys.argv[1]; sys.path.insert(0,S+'/scripts'); sys.stdout.reconfigure(encoding='utf-8')
 import align as AL,boxes as BX,textpages as TP; from lex import *
-FINE=json.load(open(S+'/seg_fine.json')) # bornes completes, utilisees seulement a la sortie
+FINE=json.load(open(S+'/seg_fine.json')) # full bounds, only used for the output
 from align import G,TXT,items,dp,chars,inbox,MK
 W_,H_=481.89,680.315
 pc=lambda b:[round(100*b[0]/W_,2),round(100*b[1]/H_,2),round(100*b[2]/W_,2),round(100*b[3]/H_,2)]
 CH=[(1,13,'الحروف الهجائية','The Alphabet','Les lettres de l’alphabet'),(2,21,'الحروف مع الحركات والسكون','Letters with Ḥarakāt and Sukūn','Les lettres avec les voyelles et la Soukoûn'),(3,35,'الحروف مع التنوين','Letters with Tanwīn','Les lettres avec le Tanwîn'),(4,43,'الحروف مع الشدة والحركات','Letters with Shaddah and Ḥarakāt','Les lettres avec la Chaddah et les voyelles'),(5,51,'الحروف مع الشدة والتنوين','Letters with Shaddah and Tanwīn','Les lettres avec la Chaddah et le Tanwîn'),(6,61,'همزة القطع وهمزة الوصل','Hamzat Al-Qaṭ‘ and Hamzat Al-Waṣl','La Hamzatou-l-Qat‘ et la Hamzatou-l-Wasl'),(7,65,'المد الطبيعي','Al-Madd Aṭ-Ṭabī‘ī','La prolongation naturelle'),(8,69,'الألف بعد واو الجماعة','Alif after Wāw Al-Jamā‘ah','Le Alif après le Wâw Al-Jamâ‘ah'),(9,73,'التاء المربوطة','At-Tā’ Al-Marbūṭah','Le Tâ Marboûtah'),(10,77,'اللام القمرية واللام الشمسية','Al-Lām Al-Qamariyyah and Al-Lām Ash-Shamsiyyah','Le Lâm lunaire et le Lâm Solaire'),(11,81,'قراءة الكلمات','Reading Words','La lecture'),(12,89,'مصطلحات رسم المصحف','Terms of the Qur’ānic Script','Les écritures spécifiques au Moushaf'),(13,97,'الأرقام','Numbers','Les nombres')]
 EMPTY={12,60,68,72,76,88,96}
-# mots differents du livre arabe (donc de l'enregistrement) dans les editions traduites
+# words that differ from the Arabic book (so from the recording) in the translated editions
 DIFF={(92,'الشِّتَاءِ'):['en','fr'],(91,'وَالشَّجَرُ'):['fr'],(91,'وَالصَّيْفِ'):['fr'],(91,'وَالنَّاسِ'):['fr']}
 CELLPLAN={1:[[0,0]],2:[[0,0],[0,1]],3:[[0,0],[1,1],[0,1]],4:[[0,0],[0,1],[2,2],[0,2]],5:[[0,0],[1,1],[0,1],[2,2],[0,2]]}
 def letters(ch,it,k):
@@ -23,7 +23,7 @@ def quizkey(p,it,row,rowlen,col):
     if p in(20,): return None
     if 16<=p<=19: return f'l{row}'
     if p in(24,25,27,28,30,31,33,34): return it['tx'] if col==rowlen-1 else None
-    return unicodedata.normalize('NFC',it['tx']).replace('ءَا','آ') # page 92 : deux graphies du meme son
+    return unicodedata.normalize('NFC',it['tx']).replace('ءَا','آ') # page 92: two spellings of the same sound
 def exercise(p):
     It=items(p); ch=chars(p); K={}
     for r in('abdullah',):
@@ -75,7 +75,7 @@ def exercise(p):
             words.append(len(U)); col+=1
             if not it['tx'].strip() or p in(15,16,17,18,19,20,23,26,29,32,37,39,41,45,47,49,53,55,57): u['tx']=unicodedata.normalize('NFKC',it['tx']).replace('ـ','')
         U.append(u)
-    if p in SENT: # recalage ligne par ligne dans l'edition francaise
+    if p in SENT: # line by line adjustment in the French edition
         F={}
         for n,it in enumerate(It):
             if it['k']=='word': f=BX.frbox(p,it['box']); F.setdefault(f[1],[]).append((n,f))
@@ -85,7 +85,7 @@ def exercise(p):
 LET='ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي'.split()
 ab=lambda s:s
 def table11(sg,a):
-    """page 11 : 4 segments d'introduction, puis 5 par lettre (la lettre ; son nom ; son son), puis les notes"""
+    """page 11: 4 introduction segments, then 5 per letter (the letter; its name; its sound), then the notes"""
     names=[i for i,x in enumerate(a) if 'اسمه' in x]; assert names==[5+5*i for i in range(28)],names
     ya=[r[0][1] for r in BX.C['ar1']['11'][3:]]; ye=[r[0][1] for r in BX.C['en']['11'][3:]]
     XA=[((366,58),(307,58),(247,58)),((176,58),(116,58),(58,57))]; XE=[((55,44),(99,68),(167,69)),((245,43),(288,68),(356,68))]; XF=[((173,65),(80,93),(20,60)),((398,65),(305,93),(246,59))]
@@ -100,7 +100,7 @@ def table11(sg,a):
 STAIRS=[(1052,1104,445,468,470),(804,896,413,441,428),(1049,1105,374,399,393),(806,894,347,375,361),(1036,1120,306,341,331),(810,890,289,316,301),(1056,1100,259,285,273),(814,898,235,261,248),(1055,1102,212,238,224),(806,894,189,216,202),(1047,1109,172,196,183),(809,892,153,179,163),(1047,1108,135,159,144)]
 FRY=[588,534,491,452,414,377,343,310,280,252,230,204,181]
 def stairs(sg):
-    """page 10 : titre, puis (chapitre, nom) pour chacun des 13 etages, de bas en haut"""
+    """page 10: title, then (chapter, name) for each of the 13 steps, from bottom to top"""
     q=lambda x0,x1,y0,y1:pc([(x0-772)/.8,y0/.8,(x1-x0)/.8,(y1-y0)/.8])
     U=[dict(k='text',tx='',g=0,b=dict(ar=[q(910,1016,45,70)]),a=ab(sg[:1]))]
     for i,(x0,x1,y0,y1,y) in enumerate(STAIRS):
@@ -111,7 +111,7 @@ def textpage(p):
     a=asr('abdullah',p); sg=FINE['abdullah'][f'{p:03d}']['seg']; U=[]
     if p==10: assert len(sg)==27; return stairs(sg),['abdullah'],27,27
     al=TP.align(p,sg,a) if a else [[[s],[],'',0] for s in sg]
-    if p>=13 and p!=100 and a: # « الباب ... » et le nom du chapitre : cadres de l'en-tete
+    if p>=13 and p!=100 and a: # "الباب ..." and the chapter name: header boxes
         from titles import BAB,NAMES,chapter
         hd=AL.heads(chars(p)); H=['الباب '+BAB[chapter(p)],NAMES[chapter(p)]]
         if len(hd)>=2:
@@ -119,7 +119,7 @@ def textpage(p):
                 for w in range(2):
                     if AL.sim(a[i],H[w])>.6 and (i==0 or not al[i][1] or p not in OPENERS): al[i][1]=[hd[w][1]]; break
     for i,b in HAND.get(p,{}).items(): al[i][1]=[b]
-    if p==100: # « صفحة » s'allume sur le numero qui suit
+    if p==100: # "صفحة" highlights the number that follows
         for i in(8,21,49,57): al[i][1]=al[i+1][1]
     mid=[]
     if p==11 and a: mid=table11(sg,a)
@@ -131,9 +131,9 @@ def textpage(p):
     U=[u for i,u in T if i<used[0]]+mid+[u for i,u in T if i>=used[1]] if mid else [u for _,u in T]
     return U,['abdullah'],sum(1 for x in al if x[1]),len(al)
 OPENERS={13,21,35,43,51,61,65,69,73,77,81,89,97}
-NUM8={**{2*i+1:[404 if i<9 else 396,129.7+27*i,22 if i<9 else 30,24.8] for i in range(10)},18:[74.3,345.7,324.4,24.8],22:[396,399.7,30,24.8]} # page 8 : les chiffres sont decales dans le texte du PDF
-HAND={3:{0:[105,122,274,92],1:[128,224,232,42],2:[122,292,242,62],3:[225,484,36,22],4:[172,504,158,40],5:[176,542,128,20]},5:{0:[160,64,165,28],7:[226,262,112,22],22:[211,516,19,26],23:[94,512,116,34],24:[100,546,112,16]},8:NUM8,14:{73:[106,601.2,9,20.9]},22:{8:[278,130.9,113,20.9],9:[212,111.4,29,20.9],10:[112,111.4,98,20.9]},36:{17:[225,246.9,10,21.7],18:[212.5,246.9,8,21.7],19:[200,246.9,8,21.7],24:[138,295.7,55,21.7],25:[414.9,318.7,11,21.7]},100:{72:[276,580,129,16],**{i:[305,594,71,12] for i in range(73,79)},79:[144,580,50,16],80:[91,580,52,16]}} # textes calligraphies, absents du texte du PDF
-N98=4 # page 98 : quatre phrases, puis les 24 nombres
+NUM8={**{2*i+1:[404 if i<9 else 396,129.7+27*i,22 if i<9 else 30,24.8] for i in range(10)},18:[74.3,345.7,324.4,24.8],22:[396,399.7,30,24.8]} # page 8: digits are shifted in the PDF text
+HAND={3:{0:[105,122,274,92],1:[128,224,232,42],2:[122,292,242,62],3:[225,484,36,22],4:[172,504,158,40],5:[176,542,128,20]},5:{0:[160,64,165,28],7:[226,262,112,22],22:[211,516,19,26],23:[94,512,116,34],24:[100,546,112,16]},8:NUM8,14:{73:[106,601.2,9,20.9]},22:{8:[278,130.9,113,20.9],9:[212,111.4,29,20.9],10:[112,111.4,98,20.9]},36:{17:[225,246.9,10,21.7],18:[212.5,246.9,8,21.7],19:[200,246.9,8,21.7],24:[138,295.7,55,21.7],25:[414.9,318.7,11,21.7]},100:{72:[276,580,129,16],**{i:[305,594,71,12] for i in range(73,79)},79:[144,580,50,16],80:[91,580,52,16]}} # calligraphic text, missing from the PDF text
+N98=4 # page 98: four sentences, then the 24 numbers
 def one(p):
     c=max([n for n,pg,*_ in CH if pg<=p] or [0])
     if f'{p:03d}' not in G['abdullah']: return dict(n=p,ch=c,sound=False,u=[]),None

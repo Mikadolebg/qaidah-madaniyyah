@@ -28,8 +28,8 @@ if __name__=='__main__':
             if z>12000: P[p][h].add(c)
     J=[(p,sorted(((h,sorted(cs)) for h,cs in x.items()),key=lambda q:('fr' not in q[1],-len(q[1])))) for p,x in sorted(P.items())]
     with ProcessPoolExecutor(6) as ex: Q=list(ex.map(page,J))
-    json.dump(Q,open(S+'/clusters.json','w')); tot=sum(len(x) for _,x in J); cl=sum(len(q) for _,q in Q); print('grandes images',tot,'-> groupes',cl)
+    json.dump(Q,open(S+'/clusters.json','w')); tot=sum(len(x) for _,x in J); cl=sum(len(q) for _,q in Q); print('large images',tot,'-> groups',cl)
     s=0
     for p,q in Q:
-        s+=sum(m[0][3] for m in q); print(p,' | '.join(f"{','.join(sorted({c for m in g for c in m[1]}))} [{g[0][2]}px {sum(1 for _ in g)}v max{max(m[4] for m in g)}]" for g in sorted(q,key=lambda g:-len(g))) if len(q)>1 else f"commun a {len({c for m in q[0] for c in m[1]})} (ecart max {max(m[4] for m in q[0])})")
-    print('poids jpg si un par groupe',round(s/1e6,1),'Mo')
+        s+=sum(m[0][3] for m in q); print(p,' | '.join(f"{','.join(sorted({c for m in g for c in m[1]}))} [{g[0][2]}px {sum(1 for _ in g)}v max{max(m[4] for m in g)}]" for g in sorted(q,key=lambda g:-len(g))) if len(q)>1 else f"shared by {len({c for m in q[0] for c in m[1]})} (max gap {max(m[4] for m in q[0])})")
+    print('jpg size with one per group',round(s/1e6,1),'MB')

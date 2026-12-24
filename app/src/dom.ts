@@ -1,7 +1,7 @@
 type Child = Node | string | null | undefined | false
 type Props = Record<string, unknown>
 
-/** Petit constructeur d'éléments : jamais de HTML interprété, donc pas d'injection possible. */
+/** Small element builder. HTML strings are never parsed, so nothing can be injected. */
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = {}, ...children: Child[]): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag)
   for (const [name, value] of Object.entries(props)) {
@@ -13,7 +13,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props = 
   return element
 }
 
-/** Remplace le contenu d'une barre sans faire perdre le focus au clavier ni au lecteur d'écran. */
+/** Replaces the content of a bar without losing keyboard or screen reader focus. */
 export function redraw(bar: HTMLElement, children: readonly HTMLElement[]): void {
   const active = document.activeElement
   const key = active instanceof HTMLElement && bar.contains(active) ? active.dataset.key : undefined

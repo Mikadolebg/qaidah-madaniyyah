@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-/** Écrit sw.js avec l'empreinte de tout ce qui est publié et la liste des fichiers de base. */
+/** Writes sw.js with a hash of everything published and the list of core files. */
 function serviceWorker(): Plugin {
   return {
     name: 'service-worker',
@@ -25,7 +25,7 @@ function serviceWorker(): Plugin {
 export default defineConfig({
   base: './',
   build: { target: 'es2022' },
-  // le projet Android contient une copie de tout le site : le surveiller ralentit tout
+  // the Android project holds a copy of the whole site: watching it slows everything down
   server: { watch: { ignored: ['**/android/**', '**/dist/**', '**/tools/**'] } },
   plugins: [serviceWorker()],
   test: { environment: 'jsdom' },

@@ -10,6 +10,6 @@ if __name__=='__main__':
     book=dict(pages=P,chapters=[dict(n=n,page=pg) for n,pg,*_ in CH])
     json.dump(book,open(OUT,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
     X=[u for q in P for u in q['u'] if u['k'] in('cell','word')]
-    print('pages',len(P),'cases/mots',len(X),'avec lettres suivies',sum('st' in u for u in X),'sans fr',sum('fr' not in u['b'] for u in X),'sans audio',sum(not u['a'] for u in X),'Ko',os.path.getsize(OUT)//1000)
-    print('texte (retrouves/segments)',rep)
-    print('titres sans cadre en/fr',[(q['n'],l) for q in P for u in q['u'] if u['k'] in('title','label') for l in('en','fr') if l not in u['b']])
+    print('pages',len(P),'boxes/words',len(X),'with tracked letters',sum('st' in u for u in X),'without fr',sum('fr' not in u['b'] for u in X),'without audio',sum(not u['a'] for u in X),'KB',os.path.getsize(OUT)//1000)
+    print('text (found/segments)',rep)
+    print('titles without an en/fr box',[(q['n'],l) for q in P for u in q['u'] if u['k'] in('title','label') for l in('en','fr') if l not in u['b']])

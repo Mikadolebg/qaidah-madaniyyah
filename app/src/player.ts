@@ -2,10 +2,10 @@ import { fetchFile } from './file'
 import type { Clip } from './sequence'
 
 export interface PlayOptions {
-  /** laisse à l'élève le temps de répéter après chaque lecture */
+  /** leaves the student time to repeat after each reading */
   readonly echo: boolean
   readonly rate: number
-  /** nombre de lectures de chaque segment */
+  /** how many times each segment is read */
   readonly times: number
 }
 
@@ -19,7 +19,7 @@ const POLL_MS = 15
 const ECHO_FACTOR = 1.25
 const ECHO_EXTRA_MS = 450
 
-/** Au-delà de ce silence, on saute directement au segment suivant. */
+/** Silences longer than this are skipped. */
 const MAX_NATURAL_GAP = 2.6
 
 export function echoPause(clip: Clip, rate: number): number {
@@ -48,13 +48,13 @@ export class Player {
     return this.timer !== undefined
   }
 
-  /** Le fichier complet est gardé en mémoire : le déplacement est alors immédiat et exact. */
+  /** The whole file is kept in memory, so seeking is instant and exact. */
   load(url: string): Promise<void> {
     if (url === this.source && this.loading) return this.loading
     this.stop(false)
     this.source = url
     const loading = this.fetchAudio(url).catch((error: unknown) => {
-      if (this.source === url) this.source = '' // un nouvel essai reste possible
+      if (this.source === url) this.source = '' // allows another try
       throw error
     })
     this.loading = loading
@@ -64,7 +64,7 @@ export class Player {
   private async fetchAudio(url: string): Promise<void> {
     const response = await fetchFile(url)
     const blob = await response.blob()
-    if (url !== this.source) return // une autre page a été ouverte entre-temps
+    if (url !== this.source) return // another page was opened meanwhile
     const next = URL.createObjectURL(new Blob([blob], { type: 'audio/mpeg' }))
     if (this.objectUrl) URL.revokeObjectURL(this.objectUrl)
     this.objectUrl = next
@@ -97,7 +97,7 @@ export class Player {
     if (was) this.events.onStop(finished)
   }
 
-  /** Appel, casque débranché, touche média : le système a coupé le son, on s'arrête proprement. */
+  /** Call, unplugged headphones, media key: the system paused the sound, so stop cleanly. */
   private interrupted(): boolean {
     if (!this.audio.paused || this.audio.ended) return false
     this.stop(false)

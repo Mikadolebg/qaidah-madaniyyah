@@ -1,13 +1,13 @@
 import { registerPlugin } from '@capacitor/core'
 
-/** Version publiée, telle que décrite par latest.json dans les versions GitHub. */
+/** Published version, as described by latest.json in the GitHub releases. */
 export interface Release {
   readonly version: string
   readonly size: number
   readonly sha256: string
 }
 
-/** Partie Android ; absente du site et de la version Google Play, qui se mettent à jour autrement. */
+/** Android side. Missing from the website and the Google Play build, which update in other ways. */
 export interface UpdaterPlugin {
   latest(): Promise<{ manifest: string; metered: boolean }>
   prepared(options: { version: string }): Promise<{ ready: boolean }>
@@ -29,9 +29,9 @@ const VERSION = /^\d{1,3}\.\d{1,2}\.\d{1,2}$/
 
 export function readRelease(text: string): Release {
   const { version, size, sha256 } = JSON.parse(text) as Partial<Release>
-  if (typeof version !== 'string' || !VERSION.test(version)) throw new Error('Numéro de version illisible')
-  if (typeof size !== 'number' || !Number.isInteger(size) || size <= 0) throw new Error('Taille illisible')
-  if (typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256)) throw new Error('Empreinte illisible')
+  if (typeof version !== 'string' || !VERSION.test(version)) throw new Error('Unreadable version number')
+  if (typeof size !== 'number' || !Number.isInteger(size) || size <= 0) throw new Error('Unreadable size')
+  if (typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256)) throw new Error('Unreadable hash')
   return { version, size, sha256 }
 }
 
@@ -41,7 +41,7 @@ export function isNewer(version: string, installed: string): boolean {
   return at >= 0 && a[at] > (b[at] ?? 0)
 }
 
-/** Cherche, télécharge et installe les nouvelles versions. */
+/** Finds, downloads and installs new versions. */
 export class Updates {
   private current: UpdateState = { step: 'idle' }
 
@@ -58,7 +58,7 @@ export class Updates {
     return this.current
   }
 
-  /** Une version attend l'utilisateur : le bouton des réglages le signale. */
+  /** A version is waiting for the user: the settings button shows it. */
   get waiting(): boolean {
     return this.current.step === 'available' || this.current.step === 'ready'
   }
@@ -68,11 +68,11 @@ export class Updates {
     try {
       await this.look()
     } catch (error) {
-      this.fail('Mise à jour non vérifiée', error)
+      this.fail('Update check failed', error)
     }
   }
 
-  /** Au lancement, sans rien afficher en cas d'échec. Répond vrai si une version est déjà prête à installer. */
+  /** At launch, failures stay silent. Returns true if a version is ready to install. */
   async atLaunch(): Promise<boolean> {
     if (this.busy) return false
     const before = this.current
@@ -81,7 +81,7 @@ export class Updates {
       if (this.current.step === 'ready') return true
       if (this.current.step === 'available' && !metered) await this.fetch(this.current.release, true)
     } catch (error) {
-      console.warn('Mise à jour automatique remise à plus tard', error)
+      console.warn('Automatic update postponed', error)
       const { release } = this.current as { release?: Release }
       if (release) this.set({ step: 'available', release })
       else this.set(before.step === 'available' || before.step === 'ready' ? before : { step: 'idle' })
@@ -95,7 +95,7 @@ export class Updates {
     try {
       await this.fetch(release, false)
     } catch (error) {
-      this.fail('Mise à jour non téléchargée', error, release)
+      this.fail('Update download failed', error, release)
     }
   }
 
@@ -105,10 +105,10 @@ export class Updates {
     this.set({ step: 'installing', release })
     try {
       await this.plugin.install({ version: release.version })
-      this.set({ step: 'ready', release }) // Android demande confirmation : si l'utilisateur refuse, tout reste prêt
+      this.set({ step: 'ready', release }) // Android asks for confirmation: if the user declines, everything stays ready
     } catch (error) {
       if ((error as { code?: string }).code === 'NOT_ALLOWED') this.set({ step: 'forbidden', release })
-      else this.fail('Mise à jour non installée', error, release)
+      else this.fail('Update install failed', error, release)
     }
   }
 

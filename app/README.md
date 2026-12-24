@@ -1,61 +1,50 @@
-# القاعدة المدنية — livre interactif
+# App
 
-Les pages du livre de Cheikh Dr ‘Abd Al-Mouhsin Al-Qâsim, à l'identique, avec chaque case et chaque mot à écouter.
-19 éditions du livre (arabe, anglais, français, ourdou, indonésien, malais, bengali, hindi, persan, russe, espagnol, italien,
-portugais, albanais, haoussa, swahili, peul, malayalam, chinois) ; voix d'Abdullah Al-Waayely ; répétition ; quiz ; fonctionne hors connexion.
-
-Réglages : langue de l'application (32 langues), langue des pages et sens des pages d'un côté ;
-vitesse (×0,5 à ×3 par quart) et nombre de lectures de l'autre.
-Au premier lancement : application en anglais, pages arabes de droite à gauche.
+A website built with TypeScript and Vite, with no framework, packaged for Android with Capacitor.
 
     npm install
-    npm run dev       # site en local
+    npm run dev       # local site
     npm test          # tests
-    npm run build     # site à publier : dossier dist/
-    npm run android   # met à jour le projet android/
-    npm run apk       # APK de test, toujours en compilation propre (sinon il garde des trous)
-    npm run release   # APK signé dans release/ ; avec « -- --publish », le publie sur GitHub
+    npm run build     # site to publish, in dist/
+    npm run android   # updates the android/ project
+    npm run apk       # debug APK, always a clean build (otherwise the file keeps gaps and grows)
+    npm run release   # signed APK in release/; add "-- --publish" to publish it on GitHub
 
-## Publier une nouvelle version
+The scripts that made the pages and the sound timings are described in [tools/README.md](tools/README.md).
 
-1. Changer `version` dans `package.json` (`npm version 1.0.1 --no-git-tag-version`).
-2. Ajouter un paragraphe `## 1.0.1` en haut de `../CHANGELOG.md`.
-3. Enregistrer dans git et envoyer : `git commit`, `git push`.
-4. `npm run release -- --publish`.
+## Publishing a version
 
-Les applications déjà installées lisent `latest.json` dans la dernière version publiée, téléchargent l'APK,
-vérifient sa taille et son empreinte, puis Android vérifie sa signature.
-La clé de signature est hors du dépôt, dans `../../qaidah-signature/` (ou `-PqaidahSigning=chemin`). La perdre empêche toute mise à jour.
+1. Change the version: `npm version 1.0.1 --no-git-tag-version`.
+2. Add a `## 1.0.1` section at the top of `../CHANGELOG.md`. It becomes the release notes.
+3. Commit and push.
+4. Run `npm run release -- --publish`.
 
-Deux variantes Android : `github` contient ce mécanisme ; `play` ne l'a pas, car Google Play interdit aux applications
-de se mettre à jour autrement que par lui. Pour Google Play : `gradlew bundlePlayRelease`.
+Installed apps read `latest.json` from the latest release, download the APK, and check its size and hash. Android then checks the signature.
 
-## Ajouter une langue à l'application
+The signing key is not in the repository. The build looks for it in `../../qaidah-signature/`, or wherever `-PqaidahSigning=path` points. If the key is lost, installed apps can no longer be updated.
 
-1. Copier `src/locales/en.json` sous le code de la langue (par exemple `th.json`) et traduire.
-2. Ajouter sa ligne dans `APP_LANGS` (`src/i18n.ts`), et son code dans `RTL` si elle s'écrit de droite à gauche.
-3. `npm test` vérifie que rien ne manque.
+There are two Android builds. `github` contains the updater. `play` doesn't, because Google Play forbids apps from updating themselves any other way. For Google Play, run `gradlew bundlePlayRelease`.
 
-Les traductions ont été écrites puis relues par une IA : une relecture par un locuteur natif reste utile,
-surtout pour le somali, l'amharique, le pachto, le kirghize et le kurde.
+## Adding a menu language
 
-## Comment les pages sont rangées
+1. Copy `src/locales/en.json` to the code of the language (`th.json` for example) and translate it.
+2. Add a line to `APP_LANGS` in `src/i18n.ts`, and add the code to `RTL` if the language is written right to left.
+3. Run `npm test`, which reports anything missing.
 
-Les 16 dernières éditions ont la mise en page française et presque les mêmes images. Pour ne rien stocker deux fois :
+Somali, Amharic, Pashto, Kyrgyz and Kurdish are the translations that most need a native reader.
 
-- `public/pages/<langue>/NNN.svg` : la page, avec des renvois ;
-- `public/pages/<langue>/paths.<empreinte>.json` : les tracés longs de l'édition (lettres, ornements) ;
-- `public/pages/shared/<empreinte>.webp` : les images communes à toutes les éditions.
+## How pages are stored
 
-`src/pageimage.ts` reconstitue la page à l'affichage. Les zones tactiles d'une traduction sont celles du français,
-sauf les cadres qui lui sont propres dans `book.json`.
+Sixteen of the editions share the layout of the French one and nearly all its images. To avoid storing anything twice:
 
-Quatre mots des traductions diffèrent de l'enregistrement arabe (trois page 91, un page 92) : ils restent muets.
-Une image n'est partagée entre deux éditions que si aucun trait d'encre ne manque de l'une à l'autre (`tools/inkcheck.py`).
+- `public/pages/<lang>/NNN.svg` is the page, with references;
+- `public/pages/<lang>/paths.<hash>.json` holds the long outlines of that edition (letters, ornaments);
+- `public/pages/shared/<hash>.webp` holds the images shared by all editions.
 
-## Droits
+`src/pageimage.ts` puts the page back together when it is shown. The touch areas of a translation are those of the French edition, except for the boxes listed for that edition in `book.json`. Two editions share an image only if no ink stroke is missing from either (`tools/inkcheck.py`).
 
-Le livre, ses traductions et les enregistrements appartiennent à leurs auteurs (« حقوق الطبع محفوظة », page 2).
-Ce projet est gratuit et destiné à l'enseignement : pas de vente, pas de publicité.
+## Known gaps
 
-La fabrication des données est décrite dans `tools/README.md`.
+- Four words in the translated editions differ from the Arabic recording (three on page 91, one on page 92). They stay silent, so nobody hears something other than what is printed.
+- The recording of page 6 also reads point 11, which is printed on page 7. Nothing is highlighted at that moment.
+- On page 82, the end of point 6 is printed but doesn't seem to be in the recording.

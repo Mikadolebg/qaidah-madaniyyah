@@ -18,6 +18,6 @@ if __name__=='__main__':
     json.dump(R,open(S+'/svg17.json','w')); H={}; use={}
     for c,p,n,im in R:
         for h,z,k in im: H[h]=(z,k); use.setdefault(h,set()).add(c)
-    for c in C: print(c,'svg sans images',round(sum(r[2] for r in R if r[0]==c)/1e6,1),'Mo; images',round(sum(z for r in R if r[0]==c for _,z,_ in r[3])/1e6*.75,1),'Mo')
-    print('images distinctes',len(H),round(sum(z for z,_ in H.values())*.75/1e6,1),'Mo; communes a >=2 editions',sum(len(u)>1 for u in use.values()),'; propres a une seule',sum(len(u)==1 for u in use.values()),round(sum(H[h][0] for h in H if len(use[h])==1)*.75/1e6,1),'Mo')
+    for c in C: print(c,'svg without images',round(sum(r[2] for r in R if r[0]==c)/1e6,1),'MB; images',round(sum(z for r in R if r[0]==c for _,z,_ in r[3])/1e6*.75,1),'MB')
+    print('distinct images',len(H),round(sum(z for z,_ in H.values())*.75/1e6,1),'MB; shared by >=2 editions',sum(len(u)>1 for u in use.values()),'; in a single one',sum(len(u)==1 for u in use.values()),round(sum(H[h][0] for h in H if len(use[h])==1)*.75/1e6,1),'MB')
     from collections import Counter; print(Counter(k[:16] for _,k in H.values()))

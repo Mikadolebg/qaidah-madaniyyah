@@ -1,7 +1,7 @@
-"""Retire l'image de couverture cachée dans les MP3 (467 Ko, la même partout) sans toucher au son.
+"""Removes the cover image hidden in the MP3 files (467 KB, the same everywhere) without touching the sound.
 
 Usage : python strip_images.py app/public/audio
-Les autres étiquettes (titre, récitateur) sont gardées. Le flux audio reste identique à l'octet près.
+Other tags (title, reader) are kept. The audio stream stays identical byte for byte.
 """
 import hashlib
 import os
@@ -22,11 +22,11 @@ def to_syncsafe(size: int) -> bytes:
 
 
 def split(data: bytes) -> tuple[bytes, bytes]:
-    """Sépare l'étiquette ID3v2 du flux audio."""
+    """Splits the ID3v2 tag from the audio stream."""
     if data[:3] != b"ID3":
         return b"", data
     if data[3] not in (3, 4) or data[5]:
-        raise ValueError(f"étiquette ID3v2.{data[3]} (drapeaux {data[5]:#x}) non prise en charge")
+        raise ValueError(f"unsupported ID3v2.{data[3]} tag (flags {data[5]:#x})")
     end = HEADER + syncsafe(data[6:10])
     return data[:end], data[end:]
 
@@ -36,10 +36,10 @@ def without_images(tag: bytes) -> bytes:
         return tag
     size_of = syncsafe if tag[3] == 4 else lambda raw: int.from_bytes(raw, "big")
     frames, at = b"", HEADER
-    while at + HEADER <= len(tag) and tag[at] != 0:  # un zéro marque le remplissage final
+    while at + HEADER <= len(tag) and tag[at] != 0:  # a zero marks the final padding
         end = at + HEADER + size_of(tag[at + 4 : at + 8])
         if end > len(tag):
-            raise ValueError("étiquette ID3 abîmée")
+            raise ValueError("damaged ID3 tag")
         if tag[at : at + 4] != b"APIC":
             frames += tag[at:end]
         at = end
@@ -47,7 +47,7 @@ def without_images(tag: bytes) -> bytes:
 
 
 def replace(path: str, content: bytes) -> None:
-    """Écrit à côté puis remplace ; Windows refuse tant qu'un autre programme lit le fichier."""
+    """Writes next to the file, then replaces it; Windows refuses while another program reads it."""
     temporary = path + ".tmp"
     with open(temporary, "wb") as file:
         file.write(content)
@@ -75,15 +75,15 @@ def main(root: str) -> None:
             result = without_images(tag) + sound
             again_tag, again_sound = split(result)
             if hashlib.sha256(again_sound).digest() != hashlib.sha256(sound).digest() or b"APIC" in again_tag:
-                raise RuntimeError(f"contrôle raté : {path}")
+                raise RuntimeError(f"check failed: {path}")
             before += len(data)
             total += len(result)
             if result != data:
                 ready.append((path, result))
-    # rien n'est écrit tant que tous les fichiers n'ont pas passé le contrôle
+    # nothing is written until every file has passed the check
     for path, result in ready:
         replace(path, result)
-    print(f"{len(ready)} fichiers allégés : {before / 1e6:.1f} -> {total / 1e6:.1f} Mo")
+    print(f"{len(ready)} files made lighter: {before / 1e6:.1f} -> {total / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

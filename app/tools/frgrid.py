@@ -39,4 +39,4 @@ if __name__=='__main__':
         a=[len(r) for r in C['ar1'][str(p)] if r[0][3]>28 and r[0][2]<W0 if True] if (W0:=9999) else 0
         f=[len(r) for r in R[p]]
         if a and f!=a[-len(f):] or (len(a)>2 and not f): bad+=1; print(p,'AR',a,'FR',f)
-    print('pages differentes',bad)
+    print('pages that differ',bad)

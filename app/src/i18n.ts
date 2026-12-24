@@ -5,8 +5,8 @@ import type { Direction, Lang } from './types'
 export type Text = typeof en
 
 /**
- * Langues de l'application, indépendantes de celles des pages.
- * Pour en ajouter une : une ligne ici et un fichier dans locales/.
+ * App languages, independent from the page languages.
+ * To add one: a line here and a file in locales/.
  */
 export const APP_LANGS = [
   { code: 'ar', name: 'العربية' },
@@ -45,7 +45,7 @@ export const APP_LANGS = [
 
 export type AppLang = (typeof APP_LANGS)[number]['code']
 
-/** Éditions du livre, dans l'ordre de la liste. */
+/** Editions of the book, in list order. */
 export const PAGE_LANGS: readonly Lang[] = ['ar', 'en', 'fr', 'ur', 'id', 'ms', 'bn', 'hi', 'fa', 'ru', 'es', 'it', 'pt', 'sq', 'ha', 'sw', 'ff', 'ml', 'zh']
 
 export type AnyLang = AppLang | Lang
@@ -58,30 +58,30 @@ export const APP_LANG_CODES: readonly AppLang[] = APP_LANGS.map(({ code }) => co
 
 const RTL: readonly AppLang[] = ['ar', 'ur', 'fa', 'ps']
 const files = import.meta.glob<Text>(['./locales/*.json', '!./locales/en.json', '!./locales/ar.json'], { import: 'default' })
-// l'arabe est toujours là : le sommaire peut s'afficher en arabe dans toutes les langues
+// Arabic is always loaded: the contents can show Arabic titles in every language
 const loaded = new Map<AppLang, Text>([['en', en], ['ar', ar]])
 
-/** Nom d'une langue dans cette langue. Le peul n'existe que comme édition du livre. */
+/** Name of a language in that language. Fula only exists as an edition of the book. */
 export const langName = (code: AnyLang): string =>
   code === 'ff' ? 'Fulfulde' : (APP_LANGS.find((lang) => lang.code === code)?.name ?? code)
 
 export const textDirection = (code: AppLang): Direction => (RTL.includes(code) ? 'rtl' : 'ltr')
 
-/** Chaque langue n'est chargée qu'au moment où elle est choisie. */
+/** Each language is loaded when it is chosen. */
 export async function loadText(code: AppLang): Promise<void> {
   if (loaded.has(code)) return
   const load = files[`./locales/${code}.json`]
-  if (!load) throw new Error(`Traduction absente : ${code}`)
+  if (!load) throw new Error(`Missing translation: ${code}`)
   loaded.set(code, await load())
 }
 
-/** Langue réellement affichée : l'anglais tant que celle demandée n'est pas chargée. */
+/** Language actually shown: English until the requested one is loaded. */
 export const shownLang = (code: AppLang): AppLang => (loaded.has(code) ? code : 'en')
 
-/** Anglais tant que la langue demandée n'est pas chargée. */
+/** English until the requested language is loaded. */
 export const textOf = (code: AppLang): Text => loaded.get(code) ?? en
 
-/** Nom d'une langue dans la langue de l'application : « turc », « Turkish »… */
+/** Name of a language in the app language: "Turkish", "turc"… */
 export function translatedName(code: AnyLang, inLang: AppLang): string {
   try {
     return new Intl.DisplayNames([inLang, 'en'], { type: 'language' }).of(code) ?? code
@@ -92,7 +92,7 @@ export function translatedName(code: AnyLang, inLang: AppLang): string {
 
 const plain = (text: string): string => text.normalize('NFD').replace(/[\p{M}'’‘ʻʼ]/gu, '').toLowerCase()
 
-/** Cherche dans le nom d'origine, le nom traduit, le nom anglais et le code. */
+/** Searches the native name, the translated name, the English name and the code. */
 export function findLangs<T extends AnyLang>(query: string, inLang: AppLang, among: readonly T[]): readonly T[] {
   const wanted = plain(query.trim())
   return among.filter((code) =>

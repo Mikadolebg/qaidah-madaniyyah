@@ -3,11 +3,11 @@ import type { Box, Lang, Page, Unit } from './types'
 export interface Clip {
   readonly unit: number
   readonly step: number
-  /** nombre de lectures de cette unité */
+  /** how many readings this unit has */
   readonly steps: number
   readonly start: number
   readonly end: number
-  /** rang dans l'enregistrement complet de la page : deux rangs qui se suivent s'enchaînent sans coupure */
+  /** rank in the full recording of the page: two consecutive ranks play without a cut */
   readonly order: number
 }
 
@@ -16,13 +16,13 @@ const TAIL = 0.12
 
 const OWN_LAYOUT: readonly Lang[] = ['ar', 'en', 'fr']
 
-/** Les éditions traduites ont la mise en page française ; seuls les cadres qui diffèrent sont enregistrés. */
+/** Translated editions use the French layout; only the boxes that differ are stored. */
 export const boxesOf = (unit: Unit, lang: Lang): readonly Box[] =>
   unit.b[lang] ?? (OWN_LAYOUT.includes(lang) ? undefined : unit.b.fr) ?? []
 
 /**
- * Quelques mots diffèrent d'une édition à l'autre : une case absente de l'édition affichée
- * n'est jamais lue, pour ne pas faire entendre autre chose que ce qui est écrit.
+ * A few words differ between editions. A box missing from the edition on screen
+ * is never played, so that nobody hears something other than what is printed.
  */
 export function inEdition(unit: Unit, lang: Lang): boolean {
   return (unit.k !== 'cell' && unit.k !== 'word') || boxesOf(unit, lang).length > 0
@@ -45,7 +45,7 @@ export function clipsFor(page: Page, units: readonly number[], lang: Lang): read
     .sort((a, b) => a.start - b.start)
 }
 
-/** Dernier segment d'une unité : le mot ou la lettre complète. */
+/** Last segment of a unit: the full word or letter. */
 export function answerClip(page: Page, unit: number, lang: Lang): Clip | undefined {
   return clipsFor(page, [unit], lang).at(-1)
 }
@@ -55,7 +55,7 @@ export const pageUnits = (page: Page): readonly number[] => page.u.map((_, i) =>
 export const moduleUnits = (page: Page, group: number): readonly number[] =>
   pageUnits(page).filter((i) => page.u[i].g === group)
 
-/** Une phrase = ses mots et leurs lectures liées ; sinon l'unité seule. */
+/** A sentence is its words and their joined readings; otherwise the unit alone. */
 export interface Row {
   readonly units: readonly number[]
   readonly top: number

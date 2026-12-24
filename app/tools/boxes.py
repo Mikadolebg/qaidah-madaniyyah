@@ -1,6 +1,6 @@
 import json,sys,pymupdf
 S=sys.argv[1]; C=json.load(open(S+'/cells.json')); FRD=pymupdf.open(S+'/dl/fr/book.pdf'); END=pymupdf.open(S+'/dl/en/book.pdf')
-# tableaux arrondis du PDF francais (image sans lignes interieures) : x0,x1,y0,y1,lignes
+# rounded tables of the French PDF (image without inner lines): x0,x1,y0,y1,rows
 FRB={67:[(57,426,149,269,2),(57,426,310,439,2),(57,426,482,614,2)],91:[(52,431,148,279,2),(49,428,457,590,2)],93:[(46,432,155,279,2),(46,432,317,439,2),(46,432,477,605,2)],
 94:[(48,427,159,280,2),(54,433,464,588,2)],95:[(49,428,155,276,2)]}
 def cellrows(l,p): return [r for r in C[l][str(p)] if r[0][3]>=45]
@@ -13,7 +13,7 @@ def frrows(p):
     if p==92: r=[[[51+127.3*(2-i),140+60.5*k,127.3,60.5] for i in range(3)] for k in range(2)]+r[-4:]
     return r
 def frbox(p,b):
-    """cadre d'un element arabe -> meme element dans l'edition francaise"""
+    """box of an Arabic element -> same element in the French edition"""
     A=cellrows('ar1',p); F=frrows(p)
     k=next((i for i,r in enumerate(A) if r[0][1]-3<=b[1]+b[3]/2<=r[0][1]+r[0][3]+3),None)
     if k is None or len(F)!=len(A): return None
@@ -30,7 +30,7 @@ def enbox(p,b):
     if p==20: dy=10 if b[1]<280 else -8 if b[1]>560 else 0
     return [b[0],round(b[1]+dy,1),b[2],b[3]]
 def titles(l,p):
-    """cadres de titres et d'etiquettes propres a chaque edition, de haut en bas"""
+    """title and label boxes of each edition, from top to bottom"""
     if l=='en':
         T=[r[0] for r in C['en'][str(p)] if len(r)==1 and 30<r[0][3]<60 and r[0][2]<356 and r[0][0]>62]
         A={round(r[0][1]) for r in cellrows('ar1',p)}
@@ -43,8 +43,8 @@ def titles(l,p):
         return o
     big=lambda b:[b[0]-13,b[1]-2,b[2]+26,b[3]+4]
     T=[big(b) for b in uniq([b for b in q if 28<=b[3]<=50 and b[1]<560])]
-    if p==94: T=[[50.1,70.8,378.3,38.8]]+T   # premier titre dessine plus petit que les autres
-    inside=lambda b:b[1]<90 or any(t[1]<b[1]+b[3]/2<t[1]+t[3] for t in T)   # un cadre interieur au titre n'est pas une etiquette
+    if p==94: T=[[50.1,70.8,378.3,38.8]]+T   # first title drawn smaller than the others
+    inside=lambda b:b[1]<90 or any(t[1]<b[1]+b[3]/2<t[1]+t[3] for t in T)   # a box inside the title is not a label
     return T,[b for b in uniq([b for b in q if 17<=b[3]<28]) if not inside(b)]
 def heads(l,p):
     if l=='fr':
@@ -54,7 +54,7 @@ def heads(l,p):
 
 _ink={}
 def snap(p,bs):
-    """phrases francaises : les coupes entre mots sont recalees sur les blancs reels de l'image"""
+    """French sentences: cuts between words are adjusted to the real gaps in the image"""
     import numpy as np
     if p not in _ink:
         x=FRD[p].get_pixmap(matrix=pymupdf.Matrix(3,3)); a=np.frombuffer(x.samples,np.uint8).reshape(x.height,x.width,3).astype(int)

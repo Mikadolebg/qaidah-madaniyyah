@@ -19,4 +19,4 @@ if __name__=='__main__':
     bg=im.getpixel((4,4)); q=max(im.size); 
     for z in (192,512,1024):
         c=Image.new('RGB',(z,z),bg); w=int(z*.8); t=im.resize((w,int(im.height*w/im.width)),Image.LANCZOS); c.paste(t,((z-w)//2,(z-t.height)//2)); c.save(f'{R}/public/icons/icon-{z}.png')
-    print('SVG total Mo',round(sum(n)/1e6,1))
+    print('SVG total MB',round(sum(n)/1e6,1))

@@ -1,7 +1,7 @@
-/** éditions du livre, c'est-à-dire langues des pages */
+/** editions of the book, that is, page languages */
 export type Lang = 'ar' | 'en' | 'fr' | 'ur' | 'id' | 'ms' | 'bn' | 'hi' | 'fa' | 'ru' | 'es' | 'it' | 'pt' | 'sq' | 'ha' | 'sw' | 'ff' | 'ml' | 'zh'
 export type Direction = 'rtl' | 'ltr'
-/** x, y, largeur, hauteur en pourcentage de la page */
+/** x, y, width, height as a percentage of the page */
 export type Box = readonly [number, number, number, number]
 export type Span = readonly [number, number]
 export type UnitKind = 'head' | 'title' | 'label' | 'cell' | 'word' | 'join' | 'text'
@@ -9,24 +9,24 @@ export type UnitKind = 'head' | 'title' | 'label' | 'cell' | 'word' | 'join' | '
 export interface Unit {
   readonly k: UnitKind
   readonly tx: string
-  /** module de la page (leçon, série d'exemples) ; -1 = en-tête */
+  /** module of the page (lesson, set of examples); -1 = header */
   readonly g: number
-  /** cadres par édition (les traductions héritent du français, voir boxesOf) ; plusieurs cadres quand un texte court sur deux lignes */
+  /** boxes per edition (translations inherit the French ones, see boxesOf); several boxes when a text spans two lines */
   readonly b: Partial<Record<Lang, readonly Box[]>>
-  /** segments audio (secondes) dans l'enregistrement de la page */
+  /** audio segments (seconds) in the recording of the page */
   readonly a: readonly Span[]
-  /** unités réunies par une lecture liée */
+  /** units joined by a linked reading */
   readonly of?: readonly number[]
-  /** lettres lues à chaque segment : [début, largeur] en % du cadre */
+  /** letters read in each segment: [start, width] in % of the box */
   readonly st?: readonly Span[]
-  /** réponse du quiz : deux cases de même son partagent la même clé */
+  /** quiz answer: two boxes with the same sound share the same key */
   readonly q?: string
 }
 
 export interface Page {
   readonly n: number
   readonly ch: number
-  /** la page a un enregistrement */
+  /** the page has a recording */
   readonly sound: boolean
   readonly u: readonly Unit[]
 }

@@ -1,4 +1,4 @@
-# Mots des pages d'exemples, dans l'ordre de lecture (droite->gauche, haut->bas). '|' separe les blocs (sous-titres)
+# Words of the example pages, in reading order (right->left, top->bottom). '|' separates blocks (subtitles)
 W={
 38:"عِنَباً مَقْتاً مَرَحاً أَحَداً أَذًى خَيْراً فَوْزاً كَأْساً قَرْضاً وَسَطاً حِفْظاً نَفْعاً آنِفاً مُلْكاً حَرَماً ثَمَناً",
 40:"شَيْءٍ لَهَبٍ آيَةٍ عَبْدٍ سَفَرٍ نَفْسٍ فُرُشٍ أَرْضٍ رَهْطٍ زَرْعٍ جُرُفٍ طَبَقٍ فَلَكٍ رَجُلٍ قَوْمٍ قَرْنٍ",
@@ -32,7 +32,7 @@ SENT={
 }
 SH='\u0651'; SK='\u0652'; V='\u064b\u064c\u064d\u064e\u064f\u0650\u0670'
 def parts(w):
-    """[type, premiere lettre, derniere lettre] ; V voyelle, S sans voyelle/allongement, D chadda. Lettres muettes rattachees."""
+    """[type, first letter, last letter]; V vowel, S no vowel or long vowel, D shaddah. Silent letters are attached."""
     L=[]
     for c in w:
         if c in V+SH+SK:
@@ -53,11 +53,11 @@ def parts(w):
         if c=='ل' and not m and i+1<n and SH in L[i+1][1]: silent=i if silent is None else silent; continue
         if c=='آ': add('V',i); continue
         add('D' if SH in m else 'V' if any(x in V for x in m) else 'S',i)
-        if c=='ل' and SH in m and i and L[i-1][0]=='ل' and i==n-2 and L[i+1][0]=='ه': add('S',i) # nom d'Allah : allongement lu mais non ecrit
+        if c=='ل' and SH in m and i and L[i-1][0]=='ل' and i==n-2 and L[i+1][0]=='ه': add('S',i) # name of Allah: the long vowel is read but not written
     return U,n
 def units(w): return [u[0] for u in parts(w)[0]]
 def plan(w):
-    """suite des lectures : plages de lettres [debut, fin]"""
+    """series of readings: letter ranges [start, end]"""
     U,_=parts(w); o=[[U[0][1],U[0][2]]]
     for i in range(1,len(U)):
         u=U[i][0]

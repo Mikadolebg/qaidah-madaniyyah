@@ -24,16 +24,16 @@ def chars(p):
 def inbox(ch,b): return [c for c in ch if b[0]<=(c[1]+c[2])/2<=b[0]+b[2] and b[1]-1<=c[3]<=b[1]+b[3]+1]
 def text(q): return ''.join(c[0] for c in sorted((c for c in q if c[0] not in MK),key=lambda c:-c[2]))
 def split(ch,b,n,sentence=False):
-    """decoupe une case large en n mots par les plus grands espaces blancs"""
+    """splits a wide box into n words at the widest white gaps"""
     q=sorted((c for c in inbox(ch,b) if c[0] not in MK),key=lambda c:-c[2])
     if n==1 or len(q)<n: return [b] if n==1 else [[b[0]+b[2]*(n-1-i)/n,b[1],b[2]/n,b[3]] for i in range(n)]
     g=[]; lo=q[0][1]
     for c in q[1:]: g.append((lo-c[2],(lo+c[2])/2)); lo=min(lo,c[1])
     cut=sorted((x for _,x in sorted(g,reverse=True)[:n-1]),reverse=True); e=[b[0]+b[2]]+cut+[b[0]]
     return [[round(e[i+1],1),b[1],round(e[i]-e[i+1],1),b[3]] for i in range(n)]
-L87=[((161,8),(212,6),(254,4),(301,6)),((375,5),(419,4),(461,4)),((535,6),(582,6))] # page 87 : centre et nombre de mots de chaque ligne
+L87=[((161,8),(212,6),(254,4),(301,6)),((375,5),(419,4),(461,4)),((535,6),(582,6))] # page 87: center and number of words of each line
 def cutwords(q,b,ws,page=0):
-    """coupe une ligne d'apres ses lettres : chaque frontiere tombe entre la derniere lettre d'un mot et la premiere du suivant"""
+    """splits a line by its letters: each boundary falls between the last letter of a word and the first of the next"""
     q=sorted((c for c in q if norm(c[0])),key=lambda c:-(c[1]+c[2])); seq=[(x,c) for c in q for x in norm(c[0])]
     kn=''.join(norm(w) for w in ws); m,n=len(seq),len(kn); at={}
     F=[[0]*(n+1) for _ in range(m+1)]
@@ -49,7 +49,7 @@ def cutwords(q,b,ws,page=0):
     for w in ws[:-1]:
         p+=len(norm(w)); l=next(at[i] for i in range(p-1,-1,-1) if i in at); r=next(at[i] for i in range(p,len(kn)) if i in at); e.append((l[1]+r[2])/2)
     e.append(b[0]); assert all(x>y for x,y in zip(e,e[1:])),(ws,e)
-    if page: # recalage fin sur les blancs visibles (ligature lam-alif)
+    if page: # fine adjustment on visible gaps (lam-alif ligature)
         import numpy as np
         x=D[page+1].get_pixmap(matrix=pymupdf.Matrix(3,3),clip=pymupdf.Rect(b[0],b[1]+3,b[0]+b[2],b[1]+b[3]-3)); a=np.frombuffer(x.samples,np.uint8).reshape(x.height,x.width,3).astype(int)
         col=((a[:,:,1]<120)&~((a[:,:,1]>a[:,:,0]+18)&(a[:,:,1]>a[:,:,2]+5))).any(0); xs=[b[0]+i/3 for i in range(x.width) if col[i]]; gp=[(u,v) for u,v in zip(xs,xs[1:]) if v-u>1]
@@ -84,8 +84,8 @@ def items(p):
         wide=[b for b in row if b[2]>45]
         if row[0][3]<45:
             b=wide[0]; b=[b[0],b[1],b[2],b[3]]; t=text(inbox(ch,b)); lab=b[3]<30
-            if len(wide)==2 and p==94: b=max(wide,key=lambda x:x[2]); t=text(inbox(ch,b)); lab=True # l'autre cadre est le symbole « ١ - س »
-            elif len(wide)==2: # entete de colonnes
+            if len(wide)==2 and p==94: b=max(wide,key=lambda x:x[2]); t=text(inbox(ch,b)); lab=True # the other box is the symbol "١ - س"
+            elif len(wide)==2: # column headers
                 for b in wide: o.append(dict(k='label',tx=text(inbox(ch,b)),box=b,exp=1,g=g))
                 intable=True; continue
             if not lab or intable or g<0: g+=1; intable=False
@@ -123,14 +123,14 @@ def items(p):
                 if p in (32,45,47,49,53,55,57): e=2
                 if p in (33,34): e={0:2,1:4}[row.index(b)]
                 o.append(dict(k='cell',tx=t,box=b,exp=e,g=g))
-    if p in(75,92): # chaque mot de ces tableaux est precede du titre de sa colonne
+    if p in(75,92): # each word in these tables is preceded by its column title
         z=next(i for i in range(1,len(o)-1) if o[i]['k']==o[i+1]['k']=='label' and abs(o[i]['box'][1]-o[i+1]['box'][1])<3); q=4 if p==75 else 8
         lb=o[z:z+2]; wd=o[z+2:z+2+q]; o[z:z+2+q]=[y for i,w in enumerate(wd) for y in (dict(lb[i%2]),w)]
         if p==75: o[z-1]=dict(o[z-1],exp=0)
-        if p==75: # second tableau : chaque exemple est relu a l'arret
+        if p==75: # second table: each example is read again with a stop
             seen=[i for i,y in enumerate(o) if y['k']=='word'][4:]
             for i in seen: o[i]=dict(o[i],exp=o[i]['exp']+1)
-    if wi: print('!! page',p,'mots restants',wi)
+    if wi: print('!! page',p,'words left',wi)
     return o
 def dp(It,seg,asr):
     N,M=len(seg),len(It); gap=[seg[i+1][0]-seg[i][1] for i in range(N-1)]+[3]; dur=[b-a for a,b in seg]
@@ -155,22 +155,22 @@ def dp(It,seg,asr):
     for i in range(M,0,-1): k=B[i][j]; ks.append(k); j-=k
     return ks[::-1],j,N-end,F[M][end]
 def phrases(p,It):
-    """remplace chaque en-tete par les phrases exactes que le recitateur peut lire ; chacune est facultative"""
+    """replaces each header with the exact sentences the reader may say; each one is optional"""
     from titles import TITLES,BAB,NAMES,chapter
     c=chapter(p); H=['الباب '+BAB[c],NAMES[c]]; T=list(TITLES.get(p,[])); o=[]
     heads=[i for i,x in enumerate(It) if x['k']=='head']; tl=[i for i,x in enumerate(It) if x['k'] in('title','label')]; assert len(heads)==2 and len(tl)==len(T),(p,len(heads),len(tl),len(T))
-    same=bool(T) and T[0].split('/')[-1]==H[1] and '/' not in T[0]   # titre identique au nom du chapitre : il va sur le titre
+    same=bool(T) and T[0].split('/')[-1]==H[1] and '/' not in T[0]   # title identical to the chapter name: it goes on the title
     for i,x in enumerate(It):
         if i in heads: o.append(dict(x,ph=H[heads.index(i)],it=i,dup=same and heads.index(i)==1))
         elif i in tl: o+=[dict(x,ph=q,it=i,dup=False) for q in T[tl.index(i)].split('/')]
         else: o.append(dict(x,it=i))
     return o
 def dp2(It,seg,asr,p=0):
-    """alignement sur la transcription : un titre n'est place que s'il est entendu"""
+    """alignment on the transcript: a title is only placed if it is heard"""
     N,M=len(seg),len(It); dur=[b-a for a,b in seg]; gap=[seg[i+1][0]-seg[i][1] for i in range(N-1)]+[3]; med=sorted(gap)[N//2]; INF=1e9
     F=[[INF]*(N+1) for _ in range(M+1)]; B=[[0]*(N+1) for _ in range(M+1)]; F[0][0]=0
     for j in range(1,3):
-        if j<=N and dur[j-1]<.35: F[0][j]=F[0][j-1]+.6   # bruit avant le debut
+        if j<=N and dur[j-1]<.35: F[0][j]=F[0][j-1]+.6   # noise before the start
     tot=sum(i['exp'] for i in It if 'ph' not in i) or 1; cum=0; hs=sum('ph' in i for i in It)
     for i,it in enumerate(It):
         e=it['exp']; ph=it.get('ph'); jn=it['k']=='join'; mid=cum*N/tot; cum+=0 if ph else e; w=18+hs*2+.08*N
@@ -207,4 +207,4 @@ if __name__=='__main__':
             It,ks,lead,tail,cost=run(p,r,asr); d=[(i['tx'][:12],i['exp'],k) for i,k in zip(It,ks) if k!=i['exp'] and i['k']!='join' and not(i['k'] in('head','title','label') and not asr and k in(0,1,2))]
             if d or lead or tail: bad.append(p); print(p,r[:3],'asr' if asr else '-','lead',lead,'tail',tail,d[:12])
             else: ok+=1
-    print('alignements parfaits',ok,'a verifier',len(bad))
+    print('perfect alignments',ok,'to check',len(bad))

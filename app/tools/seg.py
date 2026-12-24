@@ -23,4 +23,4 @@ def an(x):
 L=[(r,f[:3]) for r in ('abdullah',) for f in sorted(os.listdir(f'{A}/{r}'))]
 with ThreadPoolExecutor(4) as ex: R=list(ex.map(an,L))
 json.dump({r:{x[1]:{'dur':x[2],'seg':x[5]} for x in R if x[0]==r} for r in ('abdullah',)},open(S+'/seg.json','w'))
-print('segments',sum(len(x[5]) for x in R),'sur',len(R),'pages')
+print('segments',sum(len(x[5]) for x in R),'over',len(R),'pages')

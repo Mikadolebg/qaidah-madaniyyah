@@ -50,14 +50,14 @@ public class DownloadTest {
     }
 
     @Test
-    public void suitLaRedirectionDeGithub() throws IOException {
+    public void followsTheGithubRedirect() throws IOException {
         fetch("/moved");
         assertArrayEquals(content, Files.readAllBytes(target.toPath()));
         assertFalse(new File(target.getPath() + ".part").exists());
     }
 
     @Test
-    public void reprendApresUneCoupure() throws IOException {
+    public void resumesAfterACut() throws IOException {
         server.cuts = new int[] { 100_000, 50_000 };
         fetch("/apk");
         assertArrayEquals(content, Files.readAllBytes(target.toPath()));
@@ -65,7 +65,7 @@ public class DownloadTest {
     }
 
     @Test
-    public void reprendUnFichierCommenceUneAutreFois() throws IOException {
+    public void resumesAFileStartedEarlier() throws IOException {
         Files.write(new File(target.getPath() + ".part").toPath(), Arrays.copyOf(content, 200_000));
         fetch("/apk");
         assertArrayEquals(content, Files.readAllBytes(target.toPath()));
@@ -73,7 +73,7 @@ public class DownloadTest {
     }
 
     @Test
-    public void recommenceSiLeServeurNeSaitPasReprendre() throws IOException {
+    public void startsOverIfTheServerCannotResume() throws IOException {
         server.cuts = new int[] { 100_000 };
         server.canResume = false;
         fetch("/apk");
@@ -81,7 +81,7 @@ public class DownloadTest {
     }
 
     @Test
-    public void refuseEtEffaceUnFichierDifferent() {
+    public void refusesAndDeletesADifferentFile() {
         assertThrows(IOException.class, () -> Download.file(server.url("/apk"), target, content.length, sha256.replace(sha256.charAt(0), 'z'), () -> true, (done) -> {}));
         assertThrows(IOException.class, () -> Download.file(server.url("/apk"), target, content.length - 10, sha256, () -> true, (done) -> {}));
         assertFalse(target.exists());
@@ -89,31 +89,31 @@ public class DownloadTest {
     }
 
     @Test
-    public void abandonneQuandRienNarrive() {
+    public void givesUpWhenNothingArrives() {
         assertThrows(IOException.class, () -> fetch("/absent"));
         server.cuts = new int[] { 10, 0, 0, 0, 0, 0 };
         assertThrows(IOException.class, () -> fetch("/apk"));
-        assertTrue(new File(target.getPath() + ".part").exists()); // gardé pour la prochaine fois
+        assertTrue(new File(target.getPath() + ".part").exists()); // kept for the next time
     }
 
     @Test
-    public void sarreteQuandLeWifiTombe() throws IOException {
+    public void stopsWhenWifiDrops() throws IOException {
         server.cuts = new int[] { 100_000 };
         int[] asked = { 0 };
         assertThrows(IOException.class, () -> Download.file(server.url("/apk"), target, content.length, sha256, () -> asked[0]++ == 0, (done) -> {}));
         assertEquals(1, server.ranges.size());
-        assertEquals(100_000, new File(target.getPath() + ".part").length()); // la suite reprendra de là
+        assertEquals(100_000, new File(target.getPath() + ".part").length()); // the rest will resume from there
     }
 
     @Test
-    public void annonceLavancement() throws IOException {
+    public void reportsProgress() throws IOException {
         List<Long> seen = new ArrayList<>();
         Download.file(server.url("/apk"), target, content.length, sha256, () -> true, seen::add);
         assertEquals(Long.valueOf(content.length), seen.get(seen.size() - 1));
     }
 
     @Test
-    public void litUnPetitTexteMaisRefuseUnGros() throws IOException {
+    public void readsASmallTextButRefusesALargeOne() throws IOException {
         assertEquals("{\"version\":\"1.0.1\"}", Download.text(server.url("/text")));
         assertThrows(IOException.class, () -> Download.text(server.url("/apk")));
         assertThrows(IOException.class, () -> Download.text(server.url("/absent")));

@@ -1,4 +1,4 @@
-"""Texte exact des en-tetes, titres et etiquettes, dans l'ordre des unites de chaque page. '/' separe deux phrases lues separement."""
+"""Exact text of headers, titles and labels, in the order of the units of each page. '/' separates two sentences read separately."""
 BAB='الأول الثاني الثالث الرابع الخامس السادس السابع الثامن التاسع العاشر'.split()+['الحادي عشر','الثاني عشر','الثالث عشر']
 _L=lambda n,t:f'الدرس {BAB[n-1]}/{t}'
 _c=['رسم المصحف','قراءتها']*4

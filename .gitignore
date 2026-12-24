@@ -1,19 +1,19 @@
-# Fabriqués par les commandes de build
+# Build output
 *.apk
 *.aab
 node_modules/
 dist/
 *.log
 
-# Propre à chaque ordinateur
-.claude/settings.local.json
+# Local to each computer
+.claude/
 local.properties
 .DS_Store
 Thumbs.db
 
-# Plantage du terminal Git Bash
+# Git Bash crash dumps
 *.stackdump
-# clé de signature : jamais dans le dépôt
+# signing key: never in the repository
 *.jks
 *.keystore
 signing.properties

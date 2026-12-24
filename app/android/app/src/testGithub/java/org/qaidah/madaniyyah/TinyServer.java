@@ -12,11 +12,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Serveur d'essai : sert un fichier, sait reprendre, et peut couper la connexion en route. */
+/** Test server: serves one file, can resume, and can cut the connection midway. */
 final class TinyServer implements Closeable {
 
     final List<String> ranges = Collections.synchronizedList(new ArrayList<>());
-    /** octets envoyés avant de couper, pour chaque demande ; ensuite, tout est envoyé */
+    /** bytes sent before cutting, for each request; after that everything is sent */
     volatile int[] cuts = {};
     volatile boolean canResume = true;
 
@@ -39,7 +39,7 @@ final class TinyServer implements Closeable {
             try (Socket client = socket.accept()) {
                 answer(client);
             } catch (IOException ignored) {
-                // client parti ou serveur fermé
+                // client gone or server closed
             }
         }
     }

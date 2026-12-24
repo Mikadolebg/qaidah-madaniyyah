@@ -1,4 +1,4 @@
-"""Pages de texte : le texte imprime dans le cadre allume doit etre celui que l'on entend."""
+"""Text pages: the text printed in the highlighted box must be the text being heard."""
 import json,sys,re; S,B=sys.argv[1:3]; sys.path.insert(0,S+'/scripts'); sys.stdout.reconfigure(encoding='utf-8')
 from align import TXT,chars,MK,sim,norm; import textpages as TP
 book=json.load(open(B,encoding='utf-8')); F=json.load(open(S+'/seg_fine.json'))['abdullah']; W_,H_=481.89,680.315; tot=ok=0
@@ -26,4 +26,4 @@ for P in book['pages']:
         if s>=.55: ok+=1
         else: bad.append((ids[0],heard[:44],t[:44],round(s,2)))
     if bad: print(p,*bad,sep='\n   ')
-print('morceaux de texte',tot,'conformes',ok)
+print('pieces of text',tot,'matching',ok)

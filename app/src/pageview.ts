@@ -16,10 +16,10 @@ const PAGE_H = 680.315
 
 const place = (box: Box): string => `left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%`
 
-/** Seuls les PDF arabe et anglais donnent la position de chaque lettre. */
+/** Only the Arabic and English PDFs give the position of each letter. */
 const WITH_LETTERS: readonly Lang[] = ['ar', 'en']
 
-/** Une page du livre, et par-dessus des zones invisibles posées exactement sur chaque case. */
+/** A page of the book, with invisible areas placed exactly over each box. */
 export class PageView {
   readonly root: HTMLElement
   private readonly spots = new Map<number, HTMLElement[]>()
@@ -80,7 +80,7 @@ export class PageView {
   mark(index: number, kind: 'right' | 'wrong'): void {
     for (const node of this.spots.get(index) ?? []) {
       node.classList.remove('right', 'wrong')
-      void node.offsetWidth // relance l'animation
+      void node.offsetWidth // restarts the animation
       node.classList.add(kind)
       window.setTimeout(() => node.classList.remove(kind), MARK_MS)
     }

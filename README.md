@@ -1,37 +1,44 @@
-# القاعدة المدنية · Al-Qā‘idah Al-Madaniyyah
+# Qaidah Madaniyyah
 
-**English** · [Français](#français)
+Learn to read Arabic by tapping a letter and hearing it.
 
-A free interactive companion to the book *Al-Qā‘idah Al-Madaniyyah* by Sheikh Dr. ‘Abd Al-Muhsin Al-Qāsim, for children and adults learning to read Arabic.
-The pages look exactly like the book, and every box, word, line and page can be played.
+![Three screens of the app: a page with one letter highlighted, the quiz, and the table of contents](docs/screenshots.png)
 
-- 19 editions of the book, app in 32 languages
-- Playback speed, number of readings, repeat-after-me, quiz
-- Works offline, no ads, no account, no tracking
+This Android app holds all 100 pages of *Al-Qaidah Al-Madaniyyah*, a reading book for beginners by Sheikh Abd al-Muhsin al-Qasim, imam at the Prophet's Mosque in Madinah. It is the textbook used in the study circles of the two holy mosques, in Makkah and Madinah. The pages look the same as in print, except that you can tap a letter, a word or a line and hear it read.
 
-### Install on Android
+You don't need to know any Arabic. The book starts with the 28 letters, adds the vowels one at a time, then moves on to whole words and the reading signs used in the Quran.
 
-**[Download the latest version](https://github.com/Mikadolebg/qaidah-madaniyyah/releases/latest/download/qaidah-madaniyyah.apk)** (about 137 MB, Android 7 or later), open the file and allow the install.
+**[Download for Android](https://github.com/Mikadolebg/qaidah-madaniyyah/releases/latest/download/qaidah-madaniyyah.apk)** (free, 137 MB, Android 7 or later)
 
-The app can look for new versions by itself. Turn this on or off, or check by hand, in *Settings → Updates*. When it checks, the only site it contacts is GitHub.
+## Your first lesson
 
-## Français
+1. Tap the menu at the top left, choose chapter 1, *The Alphabet*, then turn to page 15 with the arrows at the bottom.
+2. Tap a letter to hear it. The green arrow beside a row plays the row, and the big button plays the whole page.
+3. Turn on **Repeat after**. The app then pauses after each sound so you can say it yourself.
+4. When the page feels easy, tap **Quiz**. You hear a sound and tap the box that matches.
 
-Un compagnon interactif et gratuit du livre *Al-Qā‘idah Al-Madaniyyah* (« La règle médinoise ») de Cheikh Dr ‘Abd Al-Mouhsin Al-Qâsim, pour les enfants et les adultes qui apprennent à lire l'arabe.
-Les pages sont identiques à celles du livre, et chaque case, mot, ligne et page s'écoute.
+If the reading goes too fast, slow it down in the settings, or have each box read several times.
 
-**[Télécharger la dernière version Android](https://github.com/Mikadolebg/qaidah-madaniyyah/releases/latest/download/qaidah-madaniyyah.apk)** (environ 137 Mo, Android 7 ou plus récent), ouvrir le fichier et autoriser l'installation.
+## Languages
 
-L'application peut chercher elle-même les nouvelles versions. Cela se règle dans *Réglages → Mises à jour*, où l'on peut aussi chercher à la main. Elle ne contacte alors que GitHub.
+The pages open in Arabic. In the settings you can switch to an edition with titles and explanations in English, French, Urdu, Indonesian, Malay, Bengali, Hindi, Persian, Russian, Spanish, Italian, Portuguese, Albanian, Hausa, Swahili, Fula, Malayalam or Chinese. The menus come in 32 languages.
 
-## Droits / Rights
+The translations of the book are the official ones. The menus were translated by AI, and most of them haven't been checked by a native speaker. If something reads badly in your language, please [open an issue](https://github.com/Mikadolebg/qaidah-madaniyyah/issues).
 
-Le livre, ses traductions et les enregistrements appartiennent à leurs auteurs. Ce projet bénévole est gratuit et destiné à l'enseignement : pas de vente, pas de publicité.
+## Installing
 
-The book, its translations and the recordings belong to their authors. This volunteer project is free and made for teaching: not for sale, no ads.
+Open the downloaded file on your phone. Android asks for permission the first time you install an app from outside Google Play. The app then appears under the book's Arabic name, القاعدة المدنية, and works without a connection.
 
-Sources : [a-alqasim.com](https://a-alqasim.com)
+When it starts, it asks GitHub whether there is a newer version and downloads it over Wi-Fi. It never installs one until you say so, and you can turn the check off in the settings.
 
-## Développement
+## Found a mistake?
 
-Le code est dans [`app/`](app/README.md). Les PDF officiels qui ont servi à fabriquer les pages sont à la racine et dans `autres-editions/`.
+The recordings were matched to the boxes by software, then checked. If a box plays the wrong sound, [open an issue](https://github.com/Mikadolebg/qaidah-madaniyyah/issues) with the page number and the word. That is the most useful thing you can report.
+
+## Rights
+
+The book, its translations and the recordings belong to their authors and come from [a-alqasim.com](https://a-alqasim.com). The app is a volunteer project, not an official publication. It is free. Please don't sell it or put ads in it.
+
+## Code
+
+The app is written in TypeScript and packaged for Android with Capacitor. [app/README.md](app/README.md) explains how to run it and publish a version. The PDFs used to build the pages are in [books](books).

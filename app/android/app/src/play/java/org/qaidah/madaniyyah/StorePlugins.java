@@ -4,7 +4,7 @@ import com.getcapacitor.Plugin;
 import java.util.Collections;
 import java.util.List;
 
-/** Google Play interdit aux applications de se mettre à jour elles-mêmes : il s'en charge. */
+/** Google Play does not let apps update themselves: it does it for them. */
 final class StorePlugins {
 
     static final List<Class<? extends Plugin>> LIST = Collections.emptyList();

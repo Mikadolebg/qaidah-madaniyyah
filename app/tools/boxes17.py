@@ -1,12 +1,12 @@
-"""Cadres propres a chacune des 16 nouvelles editions : seulement ce qui differe du francais."""
+"""Boxes specific to each of the 16 added editions: only what differs from the French one."""
 import sys,json,numpy as np,cv2,pymupdf; S,B=sys.argv[1:3]; sys.path.insert(0,S+'/scripts')
 from concurrent.futures import ProcessPoolExecutor
 from ed import C,path,index
 pymupdf.TOOLS.mupdf_display_errors(False); docs={}; W,H=481.89,680.315
 pc=lambda b:[round(100*b[0]/W,2),round(100*b[1]/H,2),round(100*b[2]/W,2),round(100*b[3]/H,2)]
 un=lambda b:[b[0]*W/100,b[1]*H/100,b[2]*W/100,b[3]*H/100]
-RIGHT_SHAPE={'ur','hi','fa','sq','sw','ff','zh'}; RIGHT_FIRST={'ur','hi','fa','sw'}   # page 11 : colonne « forme » a droite ; bloc des lettres 1-14 a droite
-# lignes trop pales pour etre detectees : bords des 14 lignes, bloc gauche puis bloc droit
+RIGHT_SHAPE={'ur','hi','fa','sq','sw','ff','zh'}; RIGHT_FIRST={'ur','hi','fa','sw'}   # page 11: "shape" column on the right; block of letters 1-14 on the right
+# lines too pale to be detected: edges of the 14 rows, left block then right block
 ROWS11={'fa':[[166,190,212,236,258,282,304,329,350,375,397,421,443,467,490]]*2,'ml':[[174,202,222,245,265,288,309,331,352,375,395,418,438,461,482],[174,196,215,237,264,290,309,339,358,380,399,421,440,462,482]],'zh':[[182,202,220,241,258,279,296,317,335,355,373,393,411,431,450],[179,200,218,238,256,276,294,314,332,352,370,390,408,428,447]]}
 COLS11={'fa':[64,122,173,237,250,308,360,424]}
 SENT={83,84,85,86,87}
@@ -76,4 +76,4 @@ if __name__=='__main__':
     json.dump([(c,p,{str(k):v for k,v in o.items()}) for c,p,o,_ in R],open(S+'/boxes17.json','w'))
     for c,p,o,i in R:
         if p==11: print(c,'p11',i)
-    print('titres absents',[(c,p,i) for c,p,o,i in R if i and p!=11][:40])
+    print('missing titles',[(c,p,i) for c,p,o,i in R if i and p!=11][:40])

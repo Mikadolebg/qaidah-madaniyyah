@@ -7,7 +7,7 @@ import type { Updates, UpdateState } from '../src/updates'
 
 const book: Book = { pages: [{ n: 13, ch: 1, sound: true, u: [] }], chapters: [{ n: 1, page: 13 }, { n: 2, page: 21 }] }
 
-describe('sommaire', () => {
+describe('contents', () => {
   const build = (settings: Partial<typeof DEFAULTS>) => {
     const chosen: boolean[] = []
     const opened: number[] = []
@@ -17,7 +17,7 @@ describe('sommaire', () => {
     return { root, titles, chosen, opened }
   }
 
-  test('passe les titres en arabe et revient, sans changer la langue de l’application', () => {
+  test('switches titles to Arabic and back without changing the app language', () => {
     const { root, titles, chosen } = build({ ui: 'en' })
     expect(titles()).toContain('The Alphabet')
     root.querySelectorAll<HTMLInputElement>('.switch input')[1].click()
@@ -28,44 +28,44 @@ describe('sommaire', () => {
     expect(chosen).toEqual([true, false])
   })
 
-  test('se souvient du choix et ouvre la bonne page', () => {
+  test('remembers the choice and opens the right page', () => {
     const { root, titles, opened } = build({ ui: 'en', arabicTitles: true })
     expect(titles()).toContain('الحروف الهجائية')
     root.querySelectorAll<HTMLButtonElement>('ol button')[2].click()
     expect(opened).toEqual([13])
   })
 
-  test('n’a pas de sélecteur quand l’application est déjà en arabe', () => {
+  test('has no switch when the app is already in Arabic', () => {
     expect(build({ ui: 'ar' }).root.querySelector('.switch')).toBeNull()
   })
 })
 
-describe('côté des panneaux', () => {
+describe('panel sides', () => {
   beforeAll(() => {
-    // jsdom n'ouvre pas les <dialog>
+    // jsdom does not open <dialog> elements
     HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true }
   })
 
-  test('chaque panneau s’ouvre du côté de son bouton', () => {
-    const contents = openSheet('Sommaire', 'Fermer', document.createElement('div'), 'start')
-    const settings = openSheet('Réglages', 'Fermer', document.createElement('div'), 'end')
+  test('each panel opens on the side of its button', () => {
+    const contents = openSheet('Contents', 'Close', document.createElement('div'), 'start')
+    const settings = openSheet('Settings', 'Close', document.createElement('div'), 'end')
     expect(contents.className).toBe('sheet start')
     expect(settings.className).toBe('sheet end')
   })
 })
 
-describe('mises à jour dans les réglages', () => {
+describe('updates in settings', () => {
   const actions = { change: () => {}, chooseAppLang: () => {}, choosePageLang: () => {} }
   const release = { version: '1.0.1', size: 141_000_000, sha256: 'a'.repeat(64) }
   const fake = (state: UpdateState) => ({ state, installed: '1.0.0', check: vi.fn(async () => {}), download: vi.fn(async () => {}), install: vi.fn(async () => {}) })
   const panelOf = (updates: ReturnType<typeof fake>) => updatePanel(updates as unknown as Updates, 'en')
 
-  test('la section n’existe que dans l’application qui sait se mettre à jour', () => {
+  test('the section only exists in the app that can update itself', () => {
     expect(settingsForm(DEFAULTS, actions).querySelectorAll('section')).toHaveLength(2)
     expect(settingsForm(DEFAULTS, actions, panelOf(fake({ step: 'idle' }))).querySelectorAll('section')).toHaveLength(3)
   })
 
-  test('le bouton propose toujours l’étape suivante', () => {
+  test('the button always offers the next step', () => {
     const cases = [
       [{ step: 'idle' }, 'Check for updates', 'check'],
       [{ step: 'current' }, 'Check for updates', 'check'],
@@ -83,7 +83,7 @@ describe('mises à jour dans les réglages', () => {
     }
   })
 
-  test('l’avancement fait bouger la barre sans réécrire le message', () => {
+  test('progress moves the bar without rewriting the message', () => {
     const panel = panelOf(fake({ step: 'downloading', release, percent: 3 }))
     const told = panel.querySelector('.told')
     drawUpdatePanel(panel, fake({ step: 'downloading', release, percent: 60 }) as unknown as Updates, 'en')

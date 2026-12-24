@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { parseNumber, stepper } from '../src/stepper'
 
-describe('compteur de lectures', () => {
+describe('reading counter', () => {
   let values: number[]
   let less: HTMLButtonElement
   let more: HTMLButtonElement
@@ -17,7 +17,7 @@ describe('compteur de lectures', () => {
 
   beforeEach(() => vi.useFakeTimers())
 
-  test('les flèches ajoutent et retirent une lecture', () => {
+  test('the arrows add and remove a reading', () => {
     build(2)
     more.click()
     more.click()
@@ -26,7 +26,7 @@ describe('compteur de lectures', () => {
     expect(input.value).toBe('×3')
   })
 
-  test('s’arrête aux limites', () => {
+  test('stops at the limits', () => {
     build(1, 2)
     expect(less.disabled).toBe(true)
     more.click()
@@ -35,7 +35,7 @@ describe('compteur de lectures', () => {
     expect(values).toEqual([2])
   })
 
-  test('accepte un nombre tapé et corrige une saisie impossible', () => {
+  test('accepts a typed number and fixes an impossible one', () => {
     build(1)
     input.value = '12'
     input.dispatchEvent(new Event('input'))
@@ -51,7 +51,7 @@ describe('compteur de lectures', () => {
     expect(values).toEqual([12, 99])
   })
 
-  test('garder une flèche appuyée fait défiler, sans compter le relâchement', () => {
+  test('holding an arrow keeps counting, and the release does not count', () => {
     build(1)
     more.dispatchEvent(new MouseEvent('pointerdown', { button: 0 }))
     vi.advanceTimersByTime(420 + 90 * 3)
@@ -61,7 +61,7 @@ describe('compteur de lectures', () => {
     expect(values).toEqual([2, 3, 4, 5])
   })
 
-  test('deux doigts sur la même flèche ne font pas défiler tout seul', () => {
+  test('two fingers on the same arrow do not keep it running', () => {
     build(1)
     more.dispatchEvent(new MouseEvent('pointerdown', { button: 0 }))
     vi.advanceTimersByTime(100)
@@ -71,14 +71,14 @@ describe('compteur de lectures', () => {
     expect(values).toEqual([])
   })
 
-  test('au clavier, le focus passe à l’autre flèche quand la limite est atteinte', () => {
+  test('with a keyboard, focus moves to the other arrow at the limit', () => {
     build(1, 2)
     more.focus()
     more.click()
     expect(document.activeElement).toBe(less)
   })
 
-  test('avance par quart et arrondit une vitesse tapée entre deux crans', () => {
+  test('moves by quarters and rounds a speed typed between two steps', () => {
     build(1, 3, 0.25)
     more.click()
     expect(values).toEqual([1.25])
@@ -89,7 +89,7 @@ describe('compteur de lectures', () => {
     expect(values.at(-1)).toBe(1.75)
   })
 
-  test('un raccourci choisit la valeur et s’allume', () => {
+  test('a shortcut picks the value and lights up', () => {
     build(1, 3, 0.25, [0.5, 1, 2])
     const [half, one, two] = document.querySelectorAll<HTMLButtonElement>('.presets button')
     expect(one.getAttribute('aria-pressed')).toBe('true')
@@ -100,7 +100,7 @@ describe('compteur de lectures', () => {
     expect(two.getAttribute('aria-pressed')).toBe('false')
   })
 
-  test('lit les virgules et les chiffres arabes', () => {
+  test('reads commas and Arabic digits', () => {
     expect(['×1,25', '1.5', '٢٫٥', '١٢'].map(parseNumber)).toEqual([1.25, 1.5, 2.5, 12])
     expect(parseNumber('abc')).toBeNaN()
   })

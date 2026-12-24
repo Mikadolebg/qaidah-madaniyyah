@@ -1,4 +1,4 @@
-"""Controle independant : le mot entendu au dernier segment de chaque unite contre le mot ecrit."""
+"""Independent check: the word heard in the last segment of each unit against the written word."""
 import json,sys,os; S,B=sys.argv[1:3]; sys.path.insert(0,S+'/scripts'); sys.stdout.reconfigure(encoding='utf-8')
 from align import sim
 G=json.load(open(S+'/seg_fine.json'))
@@ -13,4 +13,4 @@ for P in book['pages']:
             if u['k']!='word' or not u['a'] or len(u['tx'])<5: continue
             x=at[round(u['a'][-1][0],2)]; s=sim(x,u['tx']); tot+=1; good+=s>=.55; e=per.setdefault((r[:3],p),[0,0]); e[0]+=s>=.55; e[1]+=1
             if s<.55: bad.append((p,r[:3],u['tx'],x[:24],round(s,2)))
-print('mots controles',tot,'reconnus',good,f'{100*good/max(1,tot):.1f}%'); print({f'{k[0]}{k[1]}':f'{v[0]}/{v[1]}' for k,v in per.items()}); print(bad[:70])
+print('words checked',tot,'recognized',good,f'{100*good/max(1,tot):.1f}%'); print({f'{k[0]}{k[1]}':f'{v[0]}/{v[1]}' for k,v in per.items()}); print(bad[:70])

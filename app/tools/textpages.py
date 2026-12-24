@@ -1,4 +1,4 @@
-"""Pages de texte : chaque segment lu est retrouve dans le texte arabe de la page, puis dessine ligne par ligne."""
+"""Text pages: each segment read is found in the Arabic text of the page, then drawn line by line."""
 import difflib,re,unicodedata
 from align import chars,norm,sim,MK
 def lines(p):
@@ -16,7 +16,7 @@ def number(n):
 DIG='٠١٢٣٤٥٦٧٨٩'
 def spoken(t): return re.sub(r'\d+',lambda m:' '+number(int(m[0]))+' ' if int(m[0])<=100 else m[0],t)
 def tokens(l):
-    """caracteres d'une ligne, de droite a gauche ; les nombres deviennent leur lecture, « ص » devant un nombre devient « صفحة »"""
+    """characters of a line, right to left; numbers become their reading, a "ص" in front of a number is read "صفحة" (page)"""
     o=[]; i=0
     while i<len(l):
         ch=unicodedata.normalize('NFKC',l[i][0])
@@ -29,18 +29,18 @@ def tokens(l):
         o+=[(x,l[i][1],l[i][2]) for x in norm(l[i][0])]; i+=1
     return o
 def teacher(LN,asr):
-    """titre encadre « للمعلم » : traite a part, il est dessine en lettres espacees"""
+    """framed title "للمعلم": handled separately, it is drawn with spaced letters"""
     l=next((l for l in LN if l[0][3]<85 and sim(''.join(c[0] for c in l),'للمعلم')>.8),None); i=next((i for i,t in enumerate(asr[:4]) if sim(t,'للمعلم')>.8),None)
     return (None,None) if l is None or i is None else (l,i)
 def groups(doc,lo,hi):
-    """signes isoles entre deux morceaux reconnus, coupes la ou l'espace est visible"""
+    """isolated signs between two recognized pieces, cut where the space is visible"""
     g=[[lo,lo]]
     for z in range(lo+1,hi+1):
         if doc[z][1]==doc[z-1][1] and doc[z-1][2]-doc[z][3]<2.5: g[-1][1]=z
         else: g.append([z,z])
     return g
 def fill(rng,doc,seg,first):
-    """prolonge chaque morceau : jusqu'au bout du mot, puis sur le texte voisin que sa duree justifie"""
+    """extends each piece: to the end of the word, then over the nearby text its duration accounts for"""
     N=len(rng); joined=lambda z:doc[z][1]==doc[z-1][1] and doc[z-1][2]-doc[z][3]<1.6; used=set()
     for r in rng:
         if r: used|=set(range(r[0],r[1]+1))
@@ -53,7 +53,7 @@ def fill(rng,doc,seg,first):
     for i in range(first,N):
         if not rng[i]: continue
         j=next((j for j in range(i+1,N) if rng[j] and rng[j][0]>rng[i][1]),None); a,b=rng[i][1]+1,(rng[j][0]-1 if j else len(doc)-1)
-        while j and b>=a and doc[b][1]==doc[rng[j][0]][1]!=doc[rng[i][1]][1] and rng[j][0]-b<=8: b-=1   # numero ou puce en tete de la ligne suivante
+        while j and b>=a and doc[b][1]==doc[rng[j][0]][1]!=doc[rng[i][1]][1] and rng[j][0]-b<=8: b-=1   # number or bullet at the start of the next line
         g=b-a+1
         if g<1 or (g<4 and doc[a][1]!=doc[rng[i][1]][1]) or any(z in used for z in range(a,b+1)): continue
         if L[i]/rate-n(i)>.55*g: rng[i][1]=b
@@ -63,7 +63,7 @@ def fill(rng,doc,seg,first):
     return [tuple(r) if r else None for r in rng]
 def align(p,seg,asr):
     asr=[spoken(x) for x in asr]; LN=lines(p); doc=[]
-    if p>=13 and p!=100: LN=[[c for c in l if c[3]>=48] for l in LN]; LN=[l for l in LN if l]   # l'en-tete est traite a part
+    if p>=13 and p!=100: LN=[[c for c in l if c[3]>=48] for l in LN]; LN=[l for l in LN if l]   # the header is handled separately
     TL,ti=teacher(LN,asr) if p>=13 and p!=100 else (None,None); first=0 if ti is None else ti+1
     if TL is not None: LN=[l for l in LN if l is not TL]
     for k,l in enumerate(LN):
@@ -81,7 +81,7 @@ def align(p,seg,asr):
         a,b=min(h),max(h)
         if b-a>1.7*m+12: h=sorted(h); mid=h[len(h)//2]; h=[x for x in h if abs(x-mid)<=m*.8+3]; a,b=min(h),max(h)
         rng[i]=(a,b); q[i]=round(len(h)/max(1,m),2)
-    # morceaux non reconnus (lettres isolees, mots tres courts) : places entre leurs voisins, dans l'ordre du texte
+    # unrecognized pieces (isolated letters, very short words): placed between their neighbors, in text order
     i=first
     while i<len(seg):
         if rng[i]: i+=1; continue
@@ -95,7 +95,7 @@ def align(p,seg,asr):
             c=0
             for k,x in zip(range(i,j),w): s0=lo+int(c*n/sum(w)); c+=x; s1=lo+max(int(c*n/sum(w))-1,s0-lo); rng[k]=(min(s0,hi),min(max(s0,s1),hi))
         elif j==len(seg) and i and j-i<=1: rng[i]=rng[i-1]
-        elif j<len(seg): # aucun texte libre entre les voisins : le morceau accompagne le suivant
+        elif j<len(seg): # no free text between the neighbors: the piece goes with the next one
             for k in range(i,j): rng[k]=rng[j]
         i=j
     rng=fill(rng,doc,seg,first); out=[]

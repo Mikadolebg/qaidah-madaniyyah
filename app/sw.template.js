@@ -1,5 +1,5 @@
-// Pages, sons et données déjà ouverts restent disponibles hors connexion.
-// VERSION change dès qu'un fichier publié change : les anciens sons ne sont jamais mélangés aux nouveaux repères.
+// Pages, sounds and data that were already opened stay available offline.
+// VERSION changes whenever a published file changes, so old sounds never mix with new timings.
 const VERSION = '__VERSION__'
 const SHELL = __SHELL__
 const CACHE = `qaidah-${VERSION}`
@@ -18,12 +18,12 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(clean())
 })
 
-/** Mémoire pleine : la page s'affiche quand même, elle n'est simplement pas gardée. */
+/** Storage full: the page still shows, it is just not kept. */
 function keep(event, cache, response) {
   if (response.status !== 200) return
-  // page d'accueil renvoyée à la place d'un son ou d'une page manquante : ne jamais la garder
+  // home page returned instead of a missing sound or page: never keep it
   if (LASTING.test(event.request.url) && response.headers.get('content-type')?.includes('text/html')) return
-  event.waitUntil(cache.put(event.request, response.clone()).catch((error) => console.warn('Non gardé hors connexion', error)))
+  event.waitUntil(cache.put(event.request, response.clone()).catch((error) => console.warn('Not cached for offline use', error)))
 }
 
 async function cacheFirst(event) {

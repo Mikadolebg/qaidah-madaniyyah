@@ -1,4 +1,4 @@
-"""Revue complete : chaque segment joue doit correspondre au texte sous son selecteur, et aucun decalage ne doit mieux convenir."""
+"""Full review: each segment played must match the text under its highlight, and no shift may fit better."""
 import json,sys,os,re; S,B=sys.argv[1:3]; sys.path.insert(0,S+'/scripts'); sys.stdout.reconfigure(encoding='utf-8')
 from align import norm,sim; from lex import plan,parts; from build_pages import CELLPLAN; from titles import *
 F=json.load(open(S+'/seg_fine.json'))['abdullah']; book=json.load(open(B,encoding='utf-8'))
@@ -26,7 +26,7 @@ tot=ok=0; worst=[]; shift=[]; heads=[]
 for P in book['pages']:
     p=P['n']; f=f'{S}/asr/abdullah_{p:03d}.json'
     if not P['sound']: continue
-    if not os.path.exists(f): print('non transcrite',p); continue
+    if not os.path.exists(f): print('not transcribed',p); continue
     a=json.load(open(f,encoding='utf-8')); at={round(s[0],2):i for i,s in enumerate(F[f'{p:03d}']['seg'])}; E={}; own={}; c=chapter(p) if p>=13 else 0; T=[x for x in TITLES.get(p,[])]; H=['الباب '+BAB[c],NAMES[c]]; ih=it=0
     for n,u in enumerate(P['u']):
         ids=[at[round(s[0],2)] for s in u['a']]
@@ -40,9 +40,9 @@ for P in book['pages']:
     if not E: continue
     sc=lambda d:sum(like(a[i+d],w) for i,w in E.items() if 0<=i+d<len(a))/len(E); s0=sc(0); alt=max((sc(d),d) for d in(-3,-2,-1,1,2,3)); tot+=len(E); ok+=sum(like(a[i],w)>=.5 for i,w in E.items())
     if alt[0]>s0-.08: shift.append((p,round(s0,2),alt))
-    # decalage local : fenetre glissante
+    # local shift: sliding window
     I=sorted(E)
     for z in range(0,len(I)-8,4):
         W=I[z:z+9]; l0=sum(like(a[i],E[i]) for i in W); l1=max((sum(like(a[i+d],E[i]) for i in W if 0<=i+d<len(a)),d) for d in(-1,1))
         if l1[0]>l0+1.5: worst.append((p,W[0],round(l0,1),l1))
-print('sons controles',tot,'conformes',ok,f'{100*ok/max(1,tot):.1f}%'); print('en-tetes douteux',len(heads),heads[:20]); print('pages ou un decalage conviendrait aussi bien',shift); print('zones suspectes',worst[:20])
+print('sounds checked',tot,'matching',ok,f'{100*ok/max(1,tot):.1f}%'); print('doubtful headers',len(heads),heads[:20]); print('pages where a shift would fit as well',shift); print('suspicious areas',worst[:20])

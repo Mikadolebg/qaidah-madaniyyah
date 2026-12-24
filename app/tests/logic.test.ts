@@ -19,20 +19,20 @@ const page: Page = {
   ],
 }
 
-describe('séquence de lecture', () => {
-  test('lit les segments dans l’ordre de l’enregistrement avec une petite marge', () => {
+describe('playing order', () => {
+  test('plays segments in recording order with a small margin', () => {
     const clips = clipsFor(page, [1, 0], 'ar')
     expect(clips.map((c) => [c.unit, c.step])).toEqual([[0, 0], [1, 0], [1, 1]])
     expect(clips[0].start).toBeLessThan(1)
     expect(clips[0].end).toBeGreaterThan(1.5)
   })
 
-  test('ne lit jamais une case absente de l’édition affichée', () => {
+  test('never plays a box missing from the edition on screen', () => {
     expect(clipsFor(page, [2, 3], 'fr').map((c) => c.unit)).toEqual([2])
     expect(clipsFor(page, [2, 3], 'ar').map((c) => c.unit)).toEqual([2, 3])
   })
 
-  test('une traduction hérite des cadres français, sauf quand elle a les siens', () => {
+  test('a translation inherits the French boxes, except where it has its own', () => {
     const unit = cell('أ', 75, 10, [[1, 2]], { b: { ar: [[1, 1, 5, 5]], fr: [[2, 2, 5, 5]], ur: [[3, 3, 5, 5]] } })
     expect(boxesOf(unit, 'ru')).toEqual([[2, 2, 5, 5]])
     expect(boxesOf(unit, 'ur')).toEqual([[3, 3, 5, 5]])
@@ -40,34 +40,34 @@ describe('séquence de lecture', () => {
     expect(clipsFor(page, [2, 3], 'ru').map((c) => c.unit)).toEqual([2])
   })
 
-  test('prend le dernier segment comme réponse complète', () => {
+  test('uses the last segment as the full answer', () => {
     expect(answerClip(page, 1, 'ar')?.step).toBe(1)
   })
 
-  test('regroupe les cases par ligne', () => {
+  test('groups boxes by row', () => {
     expect(rowsOf(page, 'ar').map((r) => r.units)).toEqual([[0, 1], [2, 3]])
   })
 
-  test('enchaîne les segments proches mais saute les longs vides', () => {
+  test('runs close segments together but skips long gaps', () => {
     const [a, b] = clipsFor(page, [0, 1], 'ar')
     expect(flowsInto(a, b)).toBe(true)
     expect(flowsInto(a, { ...b, start: 30 })).toBe(false)
     expect(flowsInto(a, { ...b, order: 5 })).toBe(false)
   })
 
-  test('laisse plus de temps à l’élève quand la lecture est lente', () => {
+  test('gives the student more time when the reading is slow', () => {
     const clip = { unit: 0, step: 0, steps: 1, start: 0, end: 1, order: 0 }
     expect(echoPause(clip, 0.6)).toBeGreaterThan(echoPause(clip, 1))
   })
 })
 
 describe('quiz', () => {
-  test('exige au moins quatre réponses différentes', () => {
+  test('needs at least four different answers', () => {
     expect(canQuiz(page, 'ar')).toBe(true)
     expect(canQuiz(page, 'fr')).toBe(false)
   })
 
-  test('ne compte que les bonnes réponses du premier coup', () => {
+  test('only counts answers that are right the first time', () => {
     let state = startQuiz(page, 'ar', () => 0.5)
     const [first, second] = state.questions
     state = answer(page, state, second)
@@ -79,54 +79,54 @@ describe('quiz', () => {
     expect(state.score).toBe(3)
   })
 
-  test('accorde de zéro à trois étoiles', () => {
+  test('gives zero to three stars', () => {
     expect([10, 8, 5, 1].map((s) => stars(s, 10))).toEqual([3, 2, 1, 0])
     expect(stars(0, 0)).toBe(0)
   })
 })
 
-describe('mémoire', () => {
-  test('ignore les réglages abîmés ou inconnus', () => {
+describe('saved data', () => {
+  test('ignores damaged or unknown settings', () => {
     expect(readSettings('{oops').rate).toBe(1)
     expect(readSettings('{"rate":99,"page":-4,"lang":"xx"}')).toMatchObject({ rate: 1, page: 0 })
     expect(readSettings('{"rate":0.8,"page":24,"lang":"fr","echo":true}')).toMatchObject({ rate: 0.75, page: 24, lang: 'fr', echo: true })
   })
 
-  test('sépare la langue de l’application de celle des pages', () => {
+  test('separates the app language from the page language', () => {
     expect(readSettings('{"ui":"fr","lang":"ar"}')).toMatchObject({ ui: 'fr', lang: 'ar' })
     expect(readSettings('{"ui":"xx","lang":"ar"}')).toMatchObject({ ui: 'ar', lang: 'ar' })
     expect(readSettings('{"ui":"tr","lang":"tr"}')).toMatchObject({ ui: 'tr', lang: 'ar' })
     expect(readSettings('{"ui":"en","lang":"ff"}')).toMatchObject({ ui: 'en', lang: 'ff' })
   })
 
-  test('reprend l’ancienne langue unique pour les deux réglages', () => {
+  test('reuses the old single language for both settings', () => {
     expect(readSettings('{"lang":"fr","times":3}')).toMatchObject({ ui: 'fr', lang: 'fr', times: 3 })
   })
 
-  test('accepte tout nombre de lectures entre 1 et 99', () => {
+  test('accepts any number of readings from 1 to 99', () => {
     expect([7, 99, 0, 100, 2.5, '4'].map((times) => readSettings(JSON.stringify({ times })).times)).toEqual([7, 99, 1, 1, 1, 1])
   })
 
-  test('premier lancement : application en anglais, pages arabes', () => {
+  test('first launch: app in English, pages in Arabic', () => {
     expect(readSettings(null)).toMatchObject({ ui: 'en', lang: 'ar', rate: 1, times: 1 })
     expect(readingDirection(readSettings(null))).toBe('rtl')
   })
 
-  test('le sens suit la langue des pages jusqu’à ce qu’on le choisisse', () => {
+  test('the direction follows the page language until it is chosen', () => {
     expect(readingDirection(readSettings('{"lang":"fr"}'))).toBe('ltr')
     expect(readingDirection(readSettings('{"lang":"fr","direction":"rtl"}'))).toBe('rtl')
     expect(readingDirection(readSettings('{"lang":"ar","direction":"oblique"}'))).toBe('rtl')
   })
 
-  test('oublie l’ancien choix de récitateur', () => {
+  test('forgets the old choice of reader', () => {
     expect(readSettings('{"reader":"ibraheem","page":24}')).not.toHaveProperty('reader')
   })
 
-  test('ramène les anciennes vitesses au cran de 0,25 le plus proche', () => {
+  test('brings old speeds to the nearest 0.25 step', () => {
     expect([0.6, 0.8, 1.25, 3, 0.1, 9].map((rate) => readSettings(JSON.stringify({ rate })).rate)).toEqual([0.5, 0.75, 1.25, 3, 1, 1])
   })
 
-  test('garde le meilleur nombre d’étoiles sans modifier l’ancien état', () => {
+  test('keeps the best star count without changing the old state', () => {
     const before = readProgress(null)
     const after = withStars(withStars(before, 24, 3), 24, 1)
     expect(after.stars[24]).toBe(3)

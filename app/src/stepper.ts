@@ -9,7 +9,7 @@ export interface StepperOptions {
   readonly max: number
   readonly step: number
   readonly format: (value: number) => string
-  /** raccourcis facultatifs, affichés à côté des flèches */
+  /** optional shortcuts, shown next to the arrows */
   readonly presets?: readonly number[]
   readonly change: (value: number) => void
 }
@@ -17,18 +17,18 @@ export interface StepperOptions {
 const HOLD_DELAY_MS = 420
 const HOLD_EVERY_MS = 90
 
-/** Ramène un nombre dans les limites, sur le cran le plus proche. */
+/** Brings a number within the limits, on the nearest step. */
 export function snap(value: number, min: number, max: number, step: number): number {
   return Math.min(max, Math.max(min, Math.round(value / step) * step))
 }
 
-/** Lit « ×1,25 », « 1.25 » ou « ١٫٢٥ » ; NaN si rien de lisible. */
+/** Reads "×1,25", "1.25" or "١٫٢٥"; NaN if nothing is readable. */
 export function parseNumber(text: string): number {
   const latin = text.replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660)).replace(/[,٫]/g, '.')
   return Number.parseFloat(latin.replace(/[^\d.]/g, ''))
 }
 
-/** Flèche gauche, nombre modifiable, flèche droite. Garder une flèche appuyée fait défiler les nombres. */
+/** Left arrow, editable number, right arrow. Holding an arrow keeps counting. */
 export function stepper(options: StepperOptions): HTMLElement {
   const { label, min, max, step, format } = options
   let value = snap(options.value, min, max, step)
@@ -41,7 +41,7 @@ export function stepper(options: StepperOptions): HTMLElement {
       const typed = parseNumber(input.value)
       if (typed === snap(typed, min, max, step)) set(typed, false)
     },
-    // saisie vide, hors limites ou entre deux crans : on affiche un nombre valable
+    // empty input, out of range or between two steps: show a valid number
     onchange: () => {
       const typed = parseNumber(input.value)
       set(Number.isFinite(typed) ? typed : value)
@@ -68,7 +68,7 @@ export function stepper(options: StepperOptions): HTMLElement {
     const focused = document.activeElement
     less.disabled = value <= min
     more.disabled = value >= max
-    // un bouton désactivé perd le focus : on le passe à l'autre flèche
+    // a disabled button loses focus: pass it to the other arrow
     if (focused === less && less.disabled) more.focus()
     if (focused === more && more.disabled) less.focus()
     for (const [preset, button] of shortcuts) button.setAttribute('aria-pressed', String(preset === value))
@@ -87,7 +87,7 @@ export function stepper(options: StepperOptions): HTMLElement {
       type: 'button', 'aria-label': text, title: text,
       onpointerdown: (event: PointerEvent) => {
         if (event.button !== 0) return
-        release() // un second doigt ne doit pas laisser tourner le premier défilement
+        release() // a second finger must not leave the first repeat running
         held = false
         timer = window.setTimeout(repeat, HOLD_DELAY_MS)
         window.addEventListener('pointerup', release, { once: true })
@@ -97,7 +97,7 @@ export function stepper(options: StepperOptions): HTMLElement {
       oncontextmenu: (event: Event) => event.preventDefault(),
       onclick: (event: MouseEvent) => {
         release()
-        // detail = 0 : clavier ou lecteur d'écran, jamais la fin d'un appui long
+        // detail = 0: keyboard or screen reader, never the end of a long press
         if (!held || event.detail === 0) set(value + by)
         held = false
       },

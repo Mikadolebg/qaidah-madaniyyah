@@ -28,16 +28,16 @@ class App {
   private view!: PageView
   private quiz: QuizState | undefined
   private wholePage = false
-  /** chaque demande de lecture annule la précédente, même si son son se charge encore */
+  /** each play request cancels the previous one, even if its sound is still loading */
   private request = 0
   private langRequest = 0
-  /** la page affichée n'a pas pu être chargée */
+  /** the current page could not be loaded */
   private incomplete = false
   private toastTimer = 0
   private questionTimer = 0
-  /** bonne réponse donnée, question suivante pas encore posée : un double toucher ne compte pas */
+  /** right answer given, next question not asked yet: a double tap does not count */
   private betweenQuestions = false
-  /** application Android de GitHub seulement */
+  /** GitHub Android app only */
   private updates: Updates | undefined
   private readonly numbers: readonly number[]
 
@@ -51,7 +51,7 @@ class App {
     onClip: (clip, echoing) => this.onClip(clip, echoing),
     onStop: (finished) => this.onStop(finished),
     onError: (error) => {
-      console.error('Lecture impossible', error)
+      console.error('Playback failed', error)
       this.say(this.t.soundError)
     },
   })
@@ -61,7 +61,7 @@ class App {
     root.append(this.top, this.stage, this.bottom, this.toast, this.live)
     this.listen()
     this.show(this.fromHash() ?? this.settings.page, 0)
-    if (Capacitor.isPluginAvailable('Updater')) void this.startUpdates().catch((error: unknown) => console.error('Mises à jour indisponibles', error))
+    if (Capacitor.isPluginAvailable('Updater')) void this.startUpdates().catch((error: unknown) => console.error('Updates unavailable', error))
   }
 
   private async startUpdates(): Promise<void> {
@@ -69,7 +69,7 @@ class App {
     const updates = new Updates(updater, version, () => this.drawUpdates())
     this.updates = updates
     if (!this.settings.autoUpdate || !(await updates.atLaunch())) return
-    // l'élève a pu commencer pendant la recherche : on ne l'interrompt pas, le bouton des réglages porte un point
+    // the student may have started meanwhile: do not interrupt, the settings button shows a dot
     if (this.player.playing || this.quiz || document.querySelector('dialog[open]') || updatePostponed()) return
     postponeUpdate()
     offerInstall(updates, this.settings.ui)
@@ -96,7 +96,7 @@ class App {
     return textDirection(shownLang(this.settings.ui))
   }
 
-  /** sens dans lequel on tourne les pages, indépendant de la langue de l'application */
+  /** direction in which pages turn, independent from the app language */
   private get rtl(): boolean {
     return readingDirection(this.settings) === 'rtl'
   }
@@ -106,10 +106,10 @@ class App {
     return this.numbers.includes(n) ? n : undefined
   }
 
-  /** Ce qui a été chargé avant que le mode hors connexion soit prêt est redemandé, pour être gardé. */
+  /** Requests again what was loaded before offline mode was ready, so that it gets cached. */
   private keepOffline(): void {
     const sound = this.page?.sound ? [this.audioUrl()] : []
-    for (const url of [...piecesInUse(), ...sound]) fetch(url).catch((error: unknown) => console.warn('Non gardé hors connexion', error))
+    for (const url of [...piecesInUse(), ...sound]) fetch(url).catch((error: unknown) => console.warn('Not cached for offline use', error))
   }
 
   private listen(): void {
@@ -130,7 +130,7 @@ class App {
     this.stage.addEventListener('pointerdown', (e) => (from = e.isPrimary ? { x: e.clientX, y: e.clientY } : undefined))
     this.stage.addEventListener('pointercancel', () => (from = undefined))
     this.stage.addEventListener('click', (event) => {
-      // detail = 0 : activation au clavier ou par un lecteur d'écran, sans position réelle
+      // detail = 0: keyboard or screen reader activation, with no real position
       const dx = from && event.detail ? event.clientX - from.x : 0
       from = undefined
       if (Math.abs(dx) > SWIPE_PX) event.stopPropagation()
@@ -142,7 +142,7 @@ class App {
     })
   }
 
-  /** Bouton Retour d'Android : ferme le panneau du dessus, puis le quiz, puis l'application. */
+  /** Android back button: closes the top panel, then the quiz, then the app. */
   private goBack(): void {
     const sheet = [...document.querySelectorAll('dialog')].filter((dialog) => dialog.open).at(-1)
     if (sheet) closeSheet(sheet)
@@ -174,7 +174,7 @@ class App {
       unit: (index) => this.onUnit(index),
       units: (list) => void this.playUnits(list),
       failed: (error) => {
-        console.error('Page non affichée', error)
+        console.error('Page not shown', error)
         this.incomplete = true
         this.say(this.t.bookError)
       },
@@ -188,12 +188,12 @@ class App {
   private prepareNext(): void {
     const next = this.numbers[this.numbers.indexOf(this.settings.page) + 1]
     const { lang, page } = this.settings
-    // la page affichée d'abord ; la suivante seulement si l'on s'arrête ici
+    // the current page first; the next one only if the reader stays here
     if (next !== undefined)
       pageImage(lang, page)
         .then(() => (this.settings.page === page && this.settings.lang === lang ? pageImage(lang, next) : undefined))
-        .catch((error: unknown) => console.warn('Page suivante non préparée', error))
-    if (this.page?.sound) this.player.load(this.audioUrl()).catch((error: unknown) => console.warn('Son non préchargé', error))
+        .catch((error: unknown) => console.warn('Next page not prepared', error))
+    if (this.page?.sound) this.player.load(this.audioUrl()).catch((error: unknown) => console.warn('Sound not preloaded', error))
   }
 
   private audioUrl(): string {
@@ -216,7 +216,7 @@ class App {
     try {
       await this.player.load(this.audioUrl())
     } catch (error) {
-      console.error('Son introuvable', error)
+      console.error('Sound not found', error)
       this.say(this.t.soundError)
       return
     }
@@ -266,7 +266,7 @@ class App {
     const right = isCorrect(this.page, this.quiz, index)
     this.betweenQuestions = right
     this.quiz = answer(this.page, this.quiz, index)
-    // la voix se tait, le bruit répond, puis la question est répétée ou la suivante est posée
+    // the voice stops, the effect plays, then the question is repeated or the next one is asked
     this.request++
     this.player.stop()
     void this.effects.play(right ? 'right' : 'wrong')
@@ -283,14 +283,14 @@ class App {
   }
 
   private leaveQuiz(): void {
-    this.request++ // la question peut encore être en chargement
+    this.request++ // the question may still be loading
     this.quiz = undefined
     this.player.stop()
     this.drawBars()
   }
 
   private say(message: string): void {
-    // un panneau ouvert recouvre tout le reste : le message s'affiche alors dedans
+    // an open panel covers everything else, so the message goes inside it
     ;([...document.querySelectorAll('dialog[open]')].at(-1) ?? this.top.parentElement)?.append(this.toast)
     this.toast.textContent = message
     this.toast.classList.add('show')
@@ -322,14 +322,14 @@ class App {
       this.drawBars()
     }
     const sheet = openSheet(this.t.settings, this.t.close, settingsForm(this.settings, { change, chooseAppLang: () => this.openAppLangs(sheet), choosePageLang: () => this.openPageLangs(sheet) }, this.updates && updatePanel(this.updates, this.settings.ui)), 'end')
-    // le bouton d'origine a pu être redessiné : on lui rend le focus à la fermeture
+    // the original button may have been redrawn: give it the focus back on close
     sheet.addEventListener('close', () => {
       if (!document.querySelector('dialog[open]')) this.top.querySelector<HTMLElement>('[data-key="settings"]')?.focus()
     })
     return sheet
   }
 
-  /** Textes et sens par défaut ont pu changer : le panneau est redessiné au même endroit. */
+  /** Texts and default direction may have changed: the panel is redrawn in the same place. */
   private reopenSettings(sheet: HTMLDialogElement, focus: string): void {
     const { scrollTop } = sheet
     closeSheet(sheet)
@@ -364,11 +364,11 @@ class App {
     try {
       await loadText(ui)
     } catch (error) {
-      console.error('Langue non chargée', error)
+      console.error('Language not loaded', error)
       this.say(this.t.bookError)
       return
     }
-    if (request !== this.langRequest || !list.open) return // autre langue choisie entre-temps, ou panneau fermé
+    if (request !== this.langRequest || !list.open) return // another language was chosen meanwhile, or the panel was closed
     this.update({ ui })
     closeSheet(list)
     this.show(this.settings.page, 0)
@@ -398,7 +398,7 @@ class App {
     const main = h('button', { class: 'main', 'data-key': 'play', type: 'button', disabled: !audible, 'aria-label': playing ? t.stop : t.playPage, title: audible ? (playing ? t.stop : t.playPage) : t.noSound, onclick: () => (playing ? this.player.stop() : page && void this.playUnits(pageUnits(page), true)) }, icon(playing ? 'stop' : 'play'))
     const echo = h('button', { class: 'mode', 'data-key': 'echo', type: 'button', disabled: !audible, 'aria-pressed': String(this.settings.echo), title: t.repeatHelp, onclick: () => { this.player.stop(); this.update({ echo: !this.settings.echo }); this.drawBars() } }, icon('mic'), h('span', {}, t.repeat))
     const quiz = h('button', { class: 'mode', 'data-key': 'quiz', type: 'button', disabled: !page || !canQuiz(page, this.settings.lang), title: t.quizStart, onclick: () => this.beginQuiz() }, icon('ear'), h('span', {}, t.quiz))
-    // l'interface et le livre peuvent avoir des sens opposés : chaque flèche reste du côté qu'elle montre
+    // the interface and the book can run in opposite directions: each arrow stays on the side it points to
     const first = (this.uiDirection === 'rtl') === this.rtl ? -1 : 1
     return [arrow(first), echo, main, quiz, arrow(first === 1 ? -1 : 1)]
   }
@@ -425,21 +425,21 @@ class App {
 
 async function start(): Promise<void> {
   const root = document.querySelector<HTMLElement>('#app')
-  if (!root) throw new Error('#app absent')
+  if (!root) throw new Error('#app is missing')
   const { ui } = loadSettings()
-  // sans la traduction, l'application s'ouvre quand même, en anglais
-  await loadText(ui).catch((error: unknown) => console.warn('Langue non chargée', error))
+  // without the translation the app still opens, in English
+  await loadText(ui).catch((error: unknown) => console.warn('Language not loaded', error))
   try {
     const response = await fetchFile('./data/book.json')
     new App(root, (await response.json()) as Book)
   } catch (error) {
-    console.error('Livre non chargé', error)
+    console.error('Book not loaded', error)
     root.append(h('p', { class: 'fatal', role: 'alert' }, textOf(ui).bookError))
   }
 }
 
 void start()
-// Dans l'app Android, tous les fichiers sont déjà embarqués.
+// In the Android app every file is already bundled.
 if ('serviceWorker' in navigator && import.meta.env.PROD && window.isSecureContext && !native) {
-  navigator.serviceWorker.register('./sw.js').catch((error: unknown) => console.warn('Mode hors connexion indisponible', error))
+  navigator.serviceWorker.register('./sw.js').catch((error: unknown) => console.warn('Offline mode unavailable', error))
 }

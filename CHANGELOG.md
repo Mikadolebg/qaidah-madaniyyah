@@ -1,15 +1,12 @@
-# Versions
+# Changelog
 
 ## 1.0.0
 
-Première version publique. / First public release.
+First release.
 
-- Les 100 pages du livre à l'identique, dans 19 éditions ; chaque case, mot, ligne et page à écouter.
-- Vitesse, nombre de lectures, « je répète », quiz.
-- Application en 32 langues, utilisable sans connexion.
-- Mises à jour depuis les réglages, automatiques ou à la demande.
+- All 100 pages of the book, in 19 languages. Tap a letter, a word or a line to hear it.
+- A pause after each sound so you can repeat it, a choice of speed and number of readings, and a quiz.
+- Menus in 32 languages. Everything works without a connection.
+- The app checks for new versions when it starts. You can turn this off in the settings.
 
-**Android** : télécharger `qaidah-madaniyyah.apk`, l'ouvrir, puis autoriser l'installation. Android 7 ou plus récent.
-Une ancienne version d'essai doit d'abord être désinstallée.
-
-**Android**: download `qaidah-madaniyyah.apk`, open it, then allow the install. Android 7 or later.
+To install, download `qaidah-madaniyyah.apk` on your phone, open it and allow the install. You need Android 7 or later.

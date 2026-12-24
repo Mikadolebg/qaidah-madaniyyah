@@ -32,5 +32,5 @@ if __name__=='__main__':
     with ProcessPoolExecutor(5) as ex: R=[x for r in ex.map(one,P) for x in r]
     json.dump(R,open(S+'/compare.json','w'))
     for l in ('en','fr'):
-        X=[r for r in R if r[2]==l]; print(l,'cases',len(X),'mediane',np.median([r[4] for r in X]),'non placees',[ (r[0]) for r in X if r[4]==-1][:10],'<.8:',sum(r[4]<.8 for r in X))
+        X=[r for r in R if r[2]==l]; print(l,'boxes',len(X),'median',np.median([r[4] for r in X]),'not placed',[ (r[0]) for r in X if r[4]==-1][:10],'<.8:',sum(r[4]<.8 for r in X))
         print('  ',[(r[0],r[3],r[4]) for r in sorted(X,key=lambda r:r[4])[:60]])

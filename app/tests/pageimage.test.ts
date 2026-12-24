@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 const SVG = '<!--paths:abcdefabcdef--><svg><image xlink:href="@0123456789ab"/><path d="@1"/><path d="M0 0"/></svg>'
 
-describe('image d’une page', () => {
+describe('page image', () => {
   let asked: string[]
   let revoked: string[]
   let broken: string
@@ -23,12 +23,12 @@ describe('image d’une page', () => {
     ;({ pageImage } = await import('../src/pageimage'))
   })
 
-  test('assemble la page, son dictionnaire et ses images', async () => {
+  test('puts together the page, its dictionary and its images', async () => {
     expect(await pageImage('fr', 24)).toBe('blob:1')
     expect(asked.sort()).toEqual(['./pages/fr/024.svg', './pages/fr/paths.abcdefabcdef.json', './pages/shared/0123456789ab.webp'])
   })
 
-  test('ne recharge ni la même page, ni le dictionnaire de l’édition', async () => {
+  test('does not reload the same page or the dictionary of the edition', async () => {
     await pageImage('fr', 24)
     await pageImage('fr', 24)
     await pageImage('fr', 25)
@@ -36,7 +36,7 @@ describe('image d’une page', () => {
     expect(asked.filter((url) => url.includes('paths.'))).toHaveLength(1)
   })
 
-  test('libère les plus anciennes pages et connaît les fichiers des autres', async () => {
+  test('frees the oldest pages and knows the files of the others', async () => {
     const { piecesInUse } = await import('../src/pageimage')
     for (const page of [1, 2, 3, 4, 5]) await pageImage('fr', page)
     await Promise.resolve()
@@ -45,22 +45,22 @@ describe('image d’une page', () => {
     expect(piecesInUse()).toContain('./pages/fr/paths.abcdefabcdef.json')
   })
 
-  test('signale un échec puis accepte un nouvel essai', async () => {
+  test('reports a failure, then accepts another try', async () => {
     broken = 'shared'
     await expect(pageImage('ur', 24)).rejects.toThrow('HTTP 404')
     broken = ''
     await expect(pageImage('ur', 24)).resolves.toMatch('blob:')
   })
 
-  test('une page sans dictionnaire connu est refusée plutôt qu’affichée de travers', async () => {
+  test('refuses a page without a known dictionary rather than showing it wrong', async () => {
     broken = 'paths.abcdefabcdef'
     await expect(pageImage('fr', 24)).rejects.toThrow('HTTP 404')
     const { dictionaryFile, fillPage } = await import('../src/pageimage')
-    expect(() => dictionaryFile('<svg/>')).toThrow('Page sans dictionnaire')
-    expect(() => fillPage('<path d="@9"/>', ['M0'], new Map())).toThrow('Morceau de page absent')
+    expect(() => dictionaryFile('<svg/>')).toThrow('Page without a dictionary')
+    expect(() => fillPage('<path d="@9"/>', ['M0'], new Map())).toThrow('Missing piece of page')
   })
 
-  test('la couverture n’a pas besoin d’assemblage', async () => {
+  test('the cover needs no assembly', async () => {
     expect(await pageImage('ur', 0)).toBe('./pages/ur/cover.webp')
     expect(asked).toEqual([])
   })

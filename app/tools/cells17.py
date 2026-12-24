@@ -1,4 +1,4 @@
-"""Chaque case de chaque edition contre la meme case en francais : plus grand trait manquant, apres recalage."""
+"""Each box of each edition against the same box in French: largest missing stroke, after alignment."""
 import sys,json,numpy as np,cv2,pymupdf; S,B=sys.argv[1:3]; sys.path.insert(0,S+'/scripts')
 from concurrent.futures import ProcessPoolExecutor
 from ed import C,path,index
@@ -28,4 +28,4 @@ if __name__=='__main__':
     json.dump(R,open(f'{S}/cells17_{L[0]}.json','w'))
     for c in L:
         X=[(p,)+tuple(o) for q,p,out in R if q==c for o in out]; bad=[x for x in X if x[3]>14]; from collections import Counter
-        print(c,'cases',len(X),'identiques',len(X)-len(bad),'a voir',len(bad),dict(Counter(b[0] for b in bad)),'decalage max',max(abs(x[4]) for x in X),max(abs(x[5]) for x in X))
+        print(c,'boxes',len(X),'identical',len(X)-len(bad),'to check',len(bad),dict(Counter(b[0] for b in bad)),'max shift',max(abs(x[4]) for x in X),max(abs(x[5]) for x in X))

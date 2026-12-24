@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
-// une seule version à changer, celle de package.json : 1.2.3 donne le numéro interne 10203
+// one version to change, the one in package.json: 1.2.3 gives version code 10203
 def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
 def versionParts = appVersion.tokenize('.')*.toInteger()
 
-// clé de signature, rangée hors du dépôt : sans elle, seule la version d'essai se construit
+// signing key, kept outside the repository: without it only the debug build works
 def signingFile = file(findProperty('qaidahSigning') ?: "${rootDir}/../../../qaidah-signature/signing.properties")
 def signing = new Properties()
 if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
@@ -35,7 +35,7 @@ android {
             }
         }
     }
-    // « github » se met à jour elle-même ; « play » laisse Google Play le faire, comme il l'exige
+    // "github" updates itself; "play" leaves that to Google Play, as its rules require
     flavorDimensions = ['store']
     productFlavors {
         github { dimension = 'store' }

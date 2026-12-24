@@ -16,4 +16,4 @@ for n,f,l in r:
         m=re.search(r'_(\d{3})_(\w+)\.mp3',u); U.setdefault(m.group(2) if m else '?',{})[m.group(1) if m else u]=u
 json.dump(U,open(sys.argv[1]+'/audio.json','w'),indent=1)
 for k,v in U.items(): print(k,len(v),sorted(v))
-print('sans page propre:',[n for n,f,l in r if f'_{n:03d}/' not in f],'| sans audio:',[n for n,f,l in r if not l])
+print('without their own page:',[n for n,f,l in r if f'_{n:03d}/' not in f],'| without audio:',[n for n,f,l in r if not l])

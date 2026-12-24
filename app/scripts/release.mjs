@@ -1,4 +1,4 @@
-// Construit l'APK signé et publie la version sur GitHub. La marche à suivre est dans README.md.
+// Builds the signed APK and publishes the version on GitHub. The steps are in README.md.
 import { execFileSync, execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -20,13 +20,13 @@ const stop = (message) => {
 const { version } = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'))
 const tag = `v${version}`
 const notes = readFileSync(join(app, '..', 'CHANGELOG.md'), 'utf8').split(/^## /m).find((part) => part.startsWith(version))
-if (!notes) stop(`CHANGELOG.md ne parle pas encore de la version ${version}.`)
+if (!notes) stop(`CHANGELOG.md does not mention version ${version} yet.`)
 
 if (publish) {
-  if (read('git', 'status', '--porcelain')) stop('Des fichiers ne sont pas enregistrés dans git.')
+  if (read('git', 'status', '--porcelain')) stop('Some files are not committed.')
   read('git', 'fetch', 'origin', '--tags')
-  if (read('git', 'rev-parse', 'HEAD') !== read('git', 'rev-parse', 'origin/main')) stop('La branche main de GitHub n’est pas au même point : faire git push.')
-  if (read('git', 'tag', '--list', tag)) stop(`La version ${version} est déjà publiée : changer le numéro dans package.json.`)
+  if (read('git', 'rev-parse', 'HEAD') !== read('git', 'rev-parse', 'origin/main')) stop('The main branch on GitHub is at a different commit: run git push.')
+  if (read('git', 'tag', '--list', tag)) stop(`Version ${version} is already published: change the number in package.json.`)
 }
 
 run('npm test')
@@ -45,7 +45,7 @@ writeFileSync(notesFile, notes.slice(notes.indexOf('\n')).trim())
 console.log(`\n${apk}\n${readFileSync(manifest, 'utf8')}`)
 
 if (publish) {
-  // les fichiers sont envoyés d'abord, la version n'est visible qu'une fois complète
-  read('gh', 'release', 'create', tag, apk, manifest, '--repo', REPO, '--target', read('git', 'rev-parse', 'HEAD'), '--title', `القاعدة المدنية ${version}`, '--notes-file', notesFile, '--latest')
-  console.log(`Publié : https://github.com/${REPO}/releases/tag/${tag}`)
+  // files are uploaded first; the release only shows up once complete
+  read('gh', 'release', 'create', tag, apk, manifest, '--repo', REPO, '--target', read('git', 'rev-parse', 'HEAD'), '--title', `Qaidah Madaniyyah ${version}`, '--notes-file', notesFile, '--latest')
+  console.log(`Published: https://github.com/${REPO}/releases/tag/${tag}`)
 }

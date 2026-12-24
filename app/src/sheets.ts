@@ -6,10 +6,10 @@ import type { Book, Direction } from './types'
 
 const RATE_SHORTCUTS = [0.5, 1, 2] as const
 
-/** côté de l'écran où s'ouvre un panneau : celui de son bouton, dans le sens de la langue de l'application */
+/** side of the screen where a panel opens: the side of its button, following the app language */
 export type Side = 'start' | 'end'
 
-/** Retiré tout de suite : l'événement « close » peut arriver bien plus tard. */
+/** Removed right away: the "close" event can arrive much later. */
 export function closeSheet(dialog: HTMLDialogElement): void {
   dialog.close()
   dialog.remove()
@@ -32,7 +32,7 @@ export interface ContentsActions {
   showArabicTitles(arabic: boolean): void
 }
 
-/** Sommaire, avec les titres en arabe ou dans la langue de l'application. */
+/** Table of contents, with titles in Arabic or in the app language. */
 export function contentsList(book: Book, settings: Settings, progress: Progress, { go, showArabicTitles }: ContentsActions): HTMLElement {
   const root = h('div', {})
   const draw = (arabic: boolean): void => {
@@ -98,7 +98,7 @@ const toggle = (label: string, help: string, value: boolean, set: (value: boolea
 const section = (title: string, ...fields: HTMLElement[]): HTMLElement =>
   h('section', { 'aria-label': title }, h('h3', {}, title), ...fields)
 
-/** Liste de langues avec recherche, pour l'application comme pour les pages. */
+/** Searchable language list, for both the app and the pages. */
 export function languageList<T extends AnyLang>(among: readonly T[], current: T, ui: AppLang, pick: (code: T) => void): HTMLElement {
   const list = h('ul', { class: 'langs' })
   const fill = (query: string): void =>
@@ -122,10 +122,10 @@ export interface SettingsActions {
   choosePageLang(): void
 }
 
-/** updates : présent seulement dans l'application Android distribuée sur GitHub. */
+/** updates: only given by the Android app distributed on GitHub. */
 export function settingsForm(settings: Settings, { change, chooseAppLang, choosePageLang }: SettingsActions, updates?: HTMLElement): HTMLElement {
   const t = textOf(settings.ui)
-  // mêmes chiffres partout, mais séparateur décimal de la langue
+  // same digits everywhere, but the decimal separator of the language
   const rate = new Intl.NumberFormat(`${settings.ui}-u-nu-latn`)
   const mirrored = textDirection(settings.ui) === 'rtl'
   const langButton = (key: string, label: string, code: AnyLang, symbol: IconName, open: () => void): HTMLElement =>
@@ -133,7 +133,7 @@ export function settingsForm(settings: Settings, { change, chooseAppLang, choose
       h('button', { type: 'button', class: 'open-langs', 'data-key': key, 'aria-label': `${label} : ${langName(code)}`, onclick: open },
         icon(symbol), h('bdi', { lang: code }, langName(code)), icon(mirrored ? 'left' : 'right')),
     )
-  // la flèche reste du côté qu'elle montre, quel que soit le sens d'écriture
+  // the arrow stays on the side it points to, whatever the writing direction
   const directions: readonly { value: Direction; label: string }[] = [
     { value: 'rtl', label: mirrored ? `${t.rtl} ←` : `← ${t.rtl}` },
     { value: 'ltr', label: mirrored ? `→ ${t.ltr}` : `${t.ltr} →` },

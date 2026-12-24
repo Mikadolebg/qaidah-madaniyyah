@@ -24,7 +24,7 @@ function message(state: UpdateState, ui: AppLang): string {
   }
 }
 
-/** Le bouton propose toujours la suite logique ; sans rien à installer, il cherche une mise à jour. */
+/** The button always offers the next step; with nothing to install, it checks for updates. */
 function button(updates: Updates, ui: AppLang): HTMLElement[] {
   const t = textOf(ui)
   const { state } = updates
@@ -41,7 +41,7 @@ function button(updates: Updates, ui: AppLang): HTMLElement[] {
   }
 }
 
-/** Version installée, état de la mise à jour et bouton. */
+/** Installed version, update status and button. */
 export function updatePanel(updates: Updates, ui: AppLang): HTMLElement {
   const panel = h('div', { class: 'updates' })
   drawUpdatePanel(panel, updates, ui)
@@ -52,7 +52,7 @@ export function drawUpdatePanel(panel: HTMLElement, updates: Updates, ui: AppLan
   const { state } = updates
   const bar = panel.querySelector('progress')
   if (state.step === 'downloading' && bar) {
-    bar.value = state.percent // le reste ne change pas : un lecteur d'écran ne répète pas le message à chaque pour cent
+    bar.value = state.percent // nothing else changes, so a screen reader does not repeat the message at every percent
     return
   }
   const text = message(state, ui)
@@ -64,7 +64,7 @@ export function drawUpdatePanel(panel: HTMLElement, updates: Updates, ui: AppLan
   ])
 }
 
-/** Proposition d'installation, au lancement seulement : jamais au milieu d'une écoute ou d'un quiz. */
+/** Offer to install, at launch only: never in the middle of a reading or a quiz. */
 export function offerInstall(updates: Updates, ui: AppLang): void {
   const { state } = updates
   if (state.step !== 'ready') return

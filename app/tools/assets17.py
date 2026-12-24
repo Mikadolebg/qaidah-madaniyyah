@@ -1,4 +1,4 @@
-"""Pages des 19 editions : images communes stockees une fois, traces longs dans un dictionnaire par edition."""
+"""Pages of the 19 editions: shared images stored once, long outlines in one dictionary per edition."""
 import sys,re,os,json,hashlib,base64,io,shutil,pymupdf; S,R=sys.argv[1:3]; sys.path.insert(0,S+'/scripts')
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageChops
@@ -15,7 +15,7 @@ def raw(l,p):
         else: o.append(re.sub(r' data-text="[^"]*"','',num.sub(r'\1',x)))
     return ''.join(o)
 def seal(a):
-    """le nom du dictionnaire est son empreinte, inscrite en tete de chaque page : un melange de versions est impossible"""
+    """the dictionary is named after its hash, written at the top of each page, so versions can never mix"""
     out,text,names=a; h=hashlib.sha1(text.encode()).hexdigest()[:12]; open(f'{out}/paths.{h}.json','w',encoding='utf-8',newline='\n').write(text)
     for f in os.listdir(out):
         if f.endswith('.svg'): t=open(f'{out}/{f}',encoding='utf-8').read(); open(f'{out}/{f}','w',encoding='utf-8',newline='\n').write(f'<!--paths:{h}-->\n'+re.sub(r'"@([0-9a-f]{12})"',lambda m:f'"@{names[m[1]]}"',t))
@@ -28,15 +28,15 @@ def edition(l):
     d=pymupdf.open(path(S,l) if l in C else f"{S}/dl/{'ar1' if l=='ar' else 'en'}/book.pdf"); x=d[0].get_pixmap(matrix=pymupdf.Matrix(2.2,2.2)); Image.frombytes('RGB',(x.width,x.height),x.samples).save(f'{out}/cover.webp',quality=80,method=6)
     return l,used,json.dumps(list(D),separators=(',',':'))
 def decode(h):
-    """decodage par le moteur PDF : gere le CMJN et les profils comme le livre d'origine"""
+    """decoded by the PDF engine, which handles CMYK and profiles like the original book"""
     u=open(f'{S}/svg17/img/{h}').read(); k,b=u.split(',',1); b=base64.b64decode(b); im=Image.open(io.BytesIO(b))
-    if im.mode=='CMYK': # JPEG d'imprimerie Adobe : encres stockees en negatif
+    if im.mode=='CMYK': # Adobe print JPEG: inks are stored inverted
         neg=ImageChops.invert(im) if im.info.get('adobe') else im; p=pymupdf.Pixmap(pymupdf.csRGB,pymupdf.Pixmap(pymupdf.csCMYK,*im.size,neg.tobytes(),False)); im=Image.frombytes('RGB',(p.width,p.height),p.samples)
     elif im.mode not in('RGB','RGBA'): im=im.convert('RGBA' if 'A' in im.mode or 'transparency' in im.info else 'RGB')
     return 'png' in k,im
 def picture(h):
     png,im=decode(h); o=io.BytesIO(); im.save(o,'WEBP',lossless=True,quality=80,method=5) if png else im.save(o,'WEBP',quality=86,method=6)
-    n=hashlib.sha1(o.getvalue()).hexdigest()[:12]; f=f'{R}/public/pages/shared/{n}.webp'; open(f,'wb').write(o.getvalue()) # nom = empreinte du contenu
+    n=hashlib.sha1(o.getvalue()).hexdigest()[:12]; f=f'{R}/public/pages/shared/{n}.webp'; open(f,'wb').write(o.getvalue()) # name = content hash
     a,q=(list(x.convert('L').resize((64,64)).getdata()) for x in (Image.open(f),im)); d=sum(abs(x-y) for x,y in zip(a,q))/4096; assert (png and im.mode=='RGBA') or d<4,(h,d)
     return h,n
 REP={m[0]:g[0][0] for _,G in json.load(open(S+'/groups.json')) for g in G for m in g}
@@ -46,5 +46,5 @@ if __name__=='__main__':
         U=list(ex.map(edition,L)); H=sorted(set().union(*(u[1] for u in U))); N=dict(ex.map(picture,H,chunksize=8)); list(ex.map(seal,[(f'{R}/public/pages/{l}',x,N) for l,_,x in U]))
     import zlib
     for l in L:
-        q=f'{R}/public/pages/{l}'; b=[open(f'{q}/{f}','rb').read() for f in os.listdir(q) if not f.endswith('.webp')]; print(l,f'brut {sum(map(len,b))/1e6:.1f} zip {sum(len(zlib.compress(x)) for x in b)/1e6:.2f} couverture {os.path.getsize(q+"/cover.webp")//1000} Ko',end=' | ')
-    q=R+'/public/pages/shared'; print('\nimages communes',len(os.listdir(q)),round(sum(os.path.getsize(f'{q}/{f}') for f in os.listdir(q))/1e6,1),'Mo')
+        q=f'{R}/public/pages/{l}'; b=[open(f'{q}/{f}','rb').read() for f in os.listdir(q) if not f.endswith('.webp')]; print(l,f'raw {sum(map(len,b))/1e6:.1f} zip {sum(len(zlib.compress(x)) for x in b)/1e6:.2f} cover {os.path.getsize(q+"/cover.webp")//1000} KB',end=' | ')
+    q=R+'/public/pages/shared'; print('\nshared images',len(os.listdir(q)),round(sum(os.path.getsize(f'{q}/{f}') for f in os.listdir(q))/1e6,1),'MB')

@@ -5,6 +5,6 @@
 *.png binary
 *.webp binary
 *.jar binary
-# pages et données générées : inutile d'afficher leurs différences
+# generated pages and data: no need to show their diffs
 app/public/pages/**/*.svg -diff linguist-generated
 app/public/data/book.json -diff linguist-generated

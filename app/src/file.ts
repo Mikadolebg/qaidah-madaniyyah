@@ -1,10 +1,10 @@
 /**
- * Charge un fichier du livre. Quand un fichier manque, beaucoup d'hébergeurs répondent par la page
- * d'accueil avec un statut « 200 » : ce n'est pas le fichier demandé, donc c'est une erreur.
+ * Loads a file of the book. When a file is missing, many hosts answer with the home page
+ * and a 200 status. That is not the requested file, so it counts as an error.
  */
 export async function fetchFile(url: string): Promise<Response> {
   const response = await fetch(url)
-  if (!response.ok) throw new Error(`${url} : HTTP ${response.status}`)
-  if (response.headers.get('content-type')?.includes('text/html')) throw new Error(`${url} : fichier absent`)
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`)
+  if (response.headers.get('content-type')?.includes('text/html')) throw new Error(`${url}: file not found`)
   return response
 }

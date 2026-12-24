@@ -15,7 +15,7 @@ export interface QuizState {
   readonly questions: readonly number[]
   readonly index: number
   readonly score: number
-  /** la première réponse compte ; l'élève peut ensuite réessayer */
+  /** the first answer counts; the student can then try again */
   readonly missed: boolean
 }
 

@@ -3,19 +3,19 @@ import { snap } from './stepper'
 import type { Direction, Lang } from './types'
 
 export interface Settings {
-  /** langue des boutons et des menus */
+  /** language of buttons and menus */
   readonly ui: AppLang
-  /** édition du livre affichée */
+  /** edition of the book on screen */
   readonly lang: Lang
-  /** sens dans lequel on tourne les pages ; absent = celui de la langue des pages */
+  /** direction in which pages turn; missing = that of the page language */
   readonly direction?: Direction
-  /** titres du sommaire en arabe, même si l'application est dans une autre langue */
+  /** contents titles in Arabic even when the app is in another language */
   readonly arabicTitles: boolean
   readonly rate: number
   readonly times: number
   readonly echo: boolean
   readonly autoTurn: boolean
-  /** application Android de GitHub : cherche les nouvelles versions au lancement */
+  /** GitHub Android app: look for new versions at launch */
   readonly autoUpdate: boolean
   readonly page: number
 }
@@ -28,10 +28,10 @@ export interface Progress {
 const DIRECTIONS: readonly Direction[] = ['rtl', 'ltr']
 export const LAST_PAGE = 100
 export const MAX_TIMES = 99
-/** sous ×0,5 les navigateurs coupent ou déforment la voix */
+/** below ×0.5 browsers cut or distort the voice */
 export const RATE = { min: 0.5, max: 3, step: 0.25 } as const
 
-/** Réglages du tout premier lancement : application en anglais, livre arabe. */
+/** First launch: app in English, book in Arabic. */
 export const DEFAULTS: Settings = {
   ui: 'en',
   lang: 'ar',
@@ -44,7 +44,7 @@ export const DEFAULTS: Settings = {
   page: 0,
 }
 
-/** Tant que l'utilisateur n'a rien choisi, le sens suit la langue des pages. */
+/** Until the user chooses, the direction follows the page language. */
 export const readingDirection = (settings: Settings): Direction =>
   settings.direction ?? pageDirection(settings.lang)
 
@@ -53,13 +53,13 @@ const oneOf = <T>(allowed: readonly T[], value: unknown): T | undefined => allow
 const within = (value: unknown, min: number, max: number): value is number =>
   typeof value === 'number' && value >= min && value <= max
 
-/** Le contenu enregistré peut venir d'une ancienne version : chaque champ est contrôlé. */
+/** Saved content may come from an older version, so every field is checked. */
 export function readSettings(raw: string | null): Settings {
   if (!raw) return DEFAULTS
   try {
     const saved = JSON.parse(raw) as Partial<Settings>
     return {
-      // avant la séparation des deux langues, « lang » servait aussi pour l'interface
+      // before the two languages were separated, "lang" was also the interface language
       ui: oneOf(APP_LANG_CODES, saved.ui) ?? oneOf(APP_LANG_CODES, saved.lang) ?? DEFAULTS.ui,
       lang: oneOf(PAGE_LANGS, saved.lang) ?? DEFAULTS.lang,
       direction: oneOf(DIRECTIONS, saved.direction),
@@ -97,7 +97,7 @@ function read(key: string): string | null {
   try {
     return localStorage.getItem(key)
   } catch {
-    return null // navigation privée : l'app marche, sans mémoire
+    return null // private browsing: the app works, without memory
   }
 }
 
@@ -105,7 +105,7 @@ function write(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value))
   } catch (error) {
-    console.warn('Préférences non enregistrées', error)
+    console.warn('Preferences not saved', error)
   }
 }
 
@@ -114,7 +114,7 @@ export const saveSettings = (value: Settings): void => write(SETTINGS, value)
 export const loadProgress = (): Progress => readProgress(read(PROGRESS))
 export const saveProgress = (value: Progress): void => write(PROGRESS, value)
 
-/** Une mise à jour n'est proposée au lancement qu'une fois par jour. */
+/** An update is offered at launch at most once a day. */
 export const postponeUpdate = (now = Date.now()): void => write(OFFERED, now)
 export const updatePostponed = (now = Date.now()): boolean => Math.abs(now - Number(read(OFFERED) ?? 0)) < DAY_MS
 

@@ -12,7 +12,7 @@ S,A,budget=sys.argv[1],sys.argv[2],float(sys.argv[3]); jobs=[j.split('/') for j 
 TXT=set('003 005 006 007 008 009 010 011 013 014 021 022 035 036 043 044 051 052 061 062 065 066 069 070 073 074 077 078 081 082 089 090 097 098 100'.split())
 t0=time.time(); G=json.load(open(S+'/seg.json')); os.makedirs(S+'/asr',exist_ok=True)
 m=glob.glob(os.path.expanduser('~/.cache/huggingface/hub/models--deepdml--faster-whisper-large-v3-turbo-ct2/snapshots/*'))[0]
-P=BatchedInferencePipeline(WhisperModel(m,device='cuda',compute_type='int8_float16')); print('modele',round(time.time()-t0,1),'s')
+P=BatchedInferencePipeline(WhisperModel(m,device='cuda',compute_type='int8_float16')); print('model',round(time.time()-t0,1),'s')
 done=0
 for r,p in jobs:
     o=f'{S}/asr/{r}_{p}.json'
@@ -25,4 +25,4 @@ for r,p in jobs:
     out=[' '.join(x for st,x in R if abs(st-c['start'])<.02) for c in clips]
     json.dump(out,open(o,'w',encoding='utf-8'),ensure_ascii=False); done+=1
     print(r,p,len(sg),'seg',round(time.time()-t,1),'s',' / '.join(out[:14]) if len(jobs)<4 else '',flush=True)
-print('fait',done,'/',len(jobs))
+print('done',done,'/',len(jobs))

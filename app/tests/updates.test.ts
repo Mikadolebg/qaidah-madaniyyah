@@ -4,8 +4,8 @@ import { isNewer, readRelease, Updates, type UpdaterPlugin, type UpdateState } f
 const sha256 = 'a'.repeat(64)
 const manifest = (version: string) => JSON.stringify({ version, size: 141_000_000, sha256 })
 
-describe('version publiée', () => {
-  test('compare les numéros, pas les textes', () => {
+describe('published version', () => {
+  test('compares numbers, not text', () => {
     expect(isNewer('1.0.1', '1.0.0')).toBe(true)
     expect(isNewer('1.10.0', '1.9.9')).toBe(true)
     expect(isNewer('2.0.0', '1.99.99')).toBe(true)
@@ -14,7 +14,7 @@ describe('version publiée', () => {
     expect(isNewer('1.0.1', '1.0')).toBe(true)
   })
 
-  test('refuse une description incomplète ou piégée', () => {
+  test('refuses an incomplete or malicious description', () => {
     expect(readRelease(manifest('1.2.3'))).toEqual({ version: '1.2.3', size: 141_000_000, sha256 })
     for (const bad of [{ version: '../x', size: 1, sha256 }, { version: '1.0', size: 1, sha256 }, { version: '1.0.0', size: 0, sha256 }, { version: '1.0.0', size: 1, sha256: 'x' }, {}])
       expect(() => readRelease(JSON.stringify(bad))).toThrow()
@@ -22,7 +22,7 @@ describe('version publiée', () => {
   })
 })
 
-describe('mise à jour', () => {
+describe('update', () => {
   let steps: UpdateState['step'][]
   let plugin: { [K in keyof UpdaterPlugin]: ReturnType<typeof vi.fn> }
   let events: Record<string, (value?: unknown) => void>
@@ -43,7 +43,7 @@ describe('mise à jour', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
   })
 
-  test('le bouton cherche sans télécharger, puis chaque étape attend l’utilisateur', async () => {
+  test('the button checks without downloading, then each step waits for the user', async () => {
     await updates.check()
     expect(plugin.download).not.toHaveBeenCalled()
     expect(updates.waiting).toBe(true)
@@ -53,63 +53,63 @@ describe('mise à jour', () => {
     expect(plugin.install).toHaveBeenCalledWith({ version: '1.0.1' })
   })
 
-  test('dit que tout est à jour', async () => {
+  test('says when everything is up to date', async () => {
     plugin.latest.mockResolvedValue({ manifest: manifest('1.0.0'), metered: false })
     await updates.check()
     expect(updates.state.step).toBe('current')
     expect(updates.waiting).toBe(false)
   })
 
-  test('au lancement, télécharge en Wi-Fi mais n’installe jamais seule', async () => {
+  test('at launch, downloads over Wi-Fi but never installs by itself', async () => {
     expect(await updates.atLaunch()).toBe(false)
     expect(updates.state.step).toBe('ready')
     expect(plugin.download).toHaveBeenCalledWith(expect.objectContaining({ version: '1.0.1', wifiOnly: true }))
     expect(plugin.install).not.toHaveBeenCalled()
   })
 
-  test('au lancement, ne télécharge rien sur les données mobiles', async () => {
+  test('at launch, downloads nothing over mobile data', async () => {
     plugin.latest.mockResolvedValue({ manifest: manifest('1.0.1'), metered: true })
     expect(await updates.atLaunch()).toBe(false)
     expect(plugin.download).not.toHaveBeenCalled()
     expect(updates.state.step).toBe('available')
   })
 
-  test('au lancement, propose la version déjà téléchargée', async () => {
+  test('at launch, offers the version already downloaded', async () => {
     plugin.prepared.mockResolvedValue({ ready: true })
     expect(await updates.atLaunch()).toBe(true)
     expect(plugin.download).not.toHaveBeenCalled()
   })
 
-  test('hors connexion : silence au lancement, message si l’on a demandé', async () => {
-    plugin.latest.mockRejectedValue(new Error('hors ligne'))
+  test('offline: silent at launch, a message when the user asked', async () => {
+    plugin.latest.mockRejectedValue(new Error('offline'))
     await updates.atLaunch()
     expect(updates.state.step).toBe('idle')
     await updates.check()
     expect(updates.state.step).toBe('error')
   })
 
-  test('demandé à la main, le téléchargement marche aussi sur les données mobiles', async () => {
+  test('when asked by hand, also downloads over mobile data', async () => {
     plugin.latest.mockResolvedValue({ manifest: manifest('1.0.1'), metered: true })
     await updates.check()
     await updates.download()
     expect(plugin.download).toHaveBeenCalledWith(expect.objectContaining({ wifiOnly: false }))
   })
 
-  test('une version prête le reste si l’on perd la connexion', async () => {
+  test('a ready version stays ready when the connection drops', async () => {
     await updates.atLaunch()
-    plugin.latest.mockRejectedValue(new Error('hors ligne'))
+    plugin.latest.mockRejectedValue(new Error('offline'))
     await updates.atLaunch()
     expect(updates.state.step).toBe('ready')
   })
 
-  test('un téléchargement automatique coupé reste proposé', async () => {
-    plugin.download.mockRejectedValue(new Error('coupé'))
+  test('an interrupted automatic download is still offered', async () => {
+    plugin.download.mockRejectedValue(new Error('cut'))
     await updates.atLaunch()
     expect(updates.state.step).toBe('available')
   })
 
-  test('après un téléchargement raté, on peut réessayer', async () => {
-    plugin.download.mockRejectedValueOnce(new Error('coupé'))
+  test('after a failed download, the user can try again', async () => {
+    plugin.download.mockRejectedValueOnce(new Error('cut'))
     await updates.check()
     await updates.download()
     expect(updates.state.step).toBe('error')
@@ -117,10 +117,10 @@ describe('mise à jour', () => {
     expect(updates.state.step).toBe('ready')
   })
 
-  test('signale l’autorisation manquante et l’échec tardif d’Android', async () => {
+  test('reports a missing permission and a late failure from Android', async () => {
     await updates.check()
     await updates.download()
-    plugin.install.mockRejectedValueOnce(Object.assign(new Error('non'), { code: 'NOT_ALLOWED' }))
+    plugin.install.mockRejectedValueOnce(Object.assign(new Error('no'), { code: 'NOT_ALLOWED' }))
     await updates.install()
     expect(updates.state.step).toBe('forbidden')
     await updates.install()
@@ -128,7 +128,7 @@ describe('mise à jour', () => {
     expect(updates.state.step).toBe('error')
   })
 
-  test('suit l’avancement et ignore les demandes en double', async () => {
+  test('follows progress and ignores duplicate requests', async () => {
     let finish = (): void => {}
     plugin.download.mockImplementation(() => new Promise<void>((done) => { finish = done }))
     await updates.check()

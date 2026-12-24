@@ -7,7 +7,7 @@ const english = read('en')
 const keys = Object.keys(english).sort()
 const flat = (text: Text): string[] => Object.values(text).flat()
 
-/** écriture attendue pour chaque langue qui n'utilise pas l'alphabet latin */
+/** expected script for each language that does not use the Latin alphabet */
 const SCRIPTS: Record<string, RegExp> = {
   ar: /\p{Script=Arabic}/u, ur: /\p{Script=Arabic}/u, fa: /\p{Script=Arabic}/u, ps: /\p{Script=Arabic}/u,
   ru: /\p{Script=Cyrillic}/u, kk: /\p{Script=Cyrillic}/u, ky: /\p{Script=Cyrillic}/u, tg: /\p{Script=Cyrillic}/u,
@@ -15,13 +15,13 @@ const SCRIPTS: Record<string, RegExp> = {
   ta: /\p{Script=Tamil}/u, ml: /\p{Script=Malayalam}/u, zh: /\p{Script=Han}/u,
 }
 
-describe('langues de l’application', () => {
-  test('chaque langue proposée a son fichier, et inversement', () => {
+describe('app languages', () => {
+  test('each listed language has its file, and the other way round', () => {
     const files = readdirSync('src/locales').map((file) => file.replace('.json', ''))
     expect(files.sort()).toEqual(APP_LANGS.map(({ code }) => code as string).sort())
   })
 
-  test.each(APP_LANGS.map(({ code }) => code))('%s : complète, dans la bonne écriture', (code) => {
+  test.each(APP_LANGS.map(({ code }) => code))('%s: complete, in the right script', (code) => {
     const text = read(code)
     expect(Object.keys(text).sort()).toEqual(keys)
     expect(text.chapters).toHaveLength(13)
@@ -33,11 +33,11 @@ describe('langues de l’application', () => {
     if (code !== 'en') for (const key of ['repeatHelp', 'soundError', 'bookError', 'noSound', 'quizStart'] as const) expect(text[key]).not.toBe(english[key])
   })
 
-  test('écrit de droite à gauche seulement là où il le faut', () => {
+  test('written right to left only where it should be', () => {
     expect(APP_LANGS.filter(({ code }) => textDirection(code) === 'rtl').map(({ code }) => code)).toEqual(['ar', 'ur', 'fa', 'ps'])
   })
 
-  test('trouve une langue par son nom d’origine, traduit ou anglais, sans les accents', () => {
+  test('finds a language by its native, translated or English name, without accents', () => {
     expect(findLangs('turkce', 'fr', APP_LANG_CODES)).toEqual(['tr'])
     expect(findLangs('Turc', 'fr', APP_LANG_CODES)).toEqual(['tr'])
     expect(findLangs('Turkish', 'fr', APP_LANG_CODES)).toEqual(['tr'])
@@ -48,7 +48,7 @@ describe('langues de l’application', () => {
     expect(findLangs('zzz', 'en', APP_LANG_CODES)).toEqual([])
   })
 
-  test('les langues des pages ont un nom et une recherche à elles', () => {
+  test('page languages have their own name and search', () => {
     expect(PAGE_LANGS).toHaveLength(19)
     expect(PAGE_LANGS.map(langName).every((name) => name.length > 2 || /\p{Script=Han}/u.test(name))).toBe(true)
     expect(findLangs('peul', 'fr', PAGE_LANGS)).toEqual(['ff'])
@@ -56,18 +56,18 @@ describe('langues de l’application', () => {
     expect(PAGE_LANGS.filter((lang) => pageDirection(lang) === 'rtl')).toEqual(['ar', 'ur', 'fa'])
   })
 
-  test('les titres arabes du sommaire sont disponibles sans rien charger', () => {
+  test('Arabic contents titles are available without loading anything', () => {
     expect(textOf('ar').chapters[2]).toBe('الحروف مع التنوين')
   })
 
-  test('reste en anglais tant que la langue n’est pas chargée', async () => {
+  test('stays in English until the language is loaded', async () => {
     expect(textOf('tr').settings).toBe('Settings')
     await loadText('tr')
     expect(textOf('tr').settings).toBe('Ayarlar')
   })
 })
 
-test.each(APP_LANGS.map(({ code }) => code))('%s : les messages de mise à jour gardent leurs emplacements', (code) => {
+test.each(APP_LANGS.map(({ code }) => code))('%s: update messages keep their placeholders', (code) => {
   const text = read(code)
   for (const key of ['installed', 'available', 'ready'] as const) expect(text[key].split('{version}'), key).toHaveLength(2)
   expect(text.download.split('{size}')).toHaveLength(2)

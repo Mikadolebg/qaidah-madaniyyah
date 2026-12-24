@@ -31,8 +31,8 @@ import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 /**
- * Mise à jour depuis les versions publiées sur GitHub.
- * L'adresse est fixe, et Android refuse tout fichier qui n'a pas la même signature que l'application installée.
+ * Updates from the versions published on GitHub.
+ * The address is fixed, and Android refuses any file not signed with the key of the installed app.
  */
 @CapacitorPlugin(name = "Updater")
 public class UpdaterPlugin extends Plugin {
@@ -47,10 +47,10 @@ public class UpdaterPlugin extends Plugin {
 
     private final ExecutorService checks = Executors.newSingleThreadExecutor();
     private final ExecutorService downloads = Executors.newSingleThreadExecutor();
-    /** demande d'installation à laquelle Android n'a pas encore répondu */
+    /** install request Android has not answered yet */
     private volatile PluginCall installing;
     private volatile int session = -1;
-    /** confirmation demandée par Android ; elle attend si l'application n'est plus à l'écran */
+    /** confirmation requested by Android; it waits if the app is no longer on screen */
     private Intent confirmation;
     private boolean visible;
 
@@ -64,15 +64,15 @@ public class UpdaterPlugin extends Plugin {
     @Override
     public void load() {
         ContextCompat.registerReceiver(getContext(), results, new IntentFilter(RESULT), ContextCompat.RECEIVER_NOT_EXPORTED);
-        // une fois installée, la version téléchargée ne sert plus
-        if (apk(installedVersion()).delete()) Logger.info("Fichier de mise à jour effacé");
+        // once installed, the downloaded version is no longer needed
+        if (apk(installedVersion()).delete()) Logger.info("Update file deleted");
     }
 
     private String installedVersion() {
         try {
             return getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0).versionName;
         } catch (PackageManager.NameNotFoundException e) {
-            throw new IllegalStateException(e); // notre propre paquet existe toujours
+            throw new IllegalStateException(e); // our own package always exists
         }
     }
 
@@ -94,7 +94,7 @@ public class UpdaterPlugin extends Plugin {
         downloads.shutdownNow();
     }
 
-    /** Dernière version publiée, telle quelle : c'est la partie web qui la lit et la compare. */
+    /** Latest published version, as is: the web side reads and compares it. */
     @PluginMethod
     public void latest(PluginCall call) {
         checks.execute(() -> {
@@ -104,12 +104,12 @@ public class UpdaterPlugin extends Plugin {
                 answer.put("metered", metered());
                 call.resolve(answer);
             } catch (Exception e) {
-                call.reject("Version non lue", e);
+                call.reject("Version not read", e);
             }
         });
     }
 
-    /** Indique si cette version est déjà téléchargée ; les autres fichiers sont effacés. */
+    /** Tells whether this version is already downloaded; other files are deleted. */
     @PluginMethod
     public void prepared(PluginCall call) {
         String version = call.getString("version", "");
@@ -129,18 +129,18 @@ public class UpdaterPlugin extends Plugin {
         long size = call.getData().optLong("size");
         boolean wifiOnly = call.getBoolean("wifiOnly", true);
         if (!VERSION.matcher(version).matches() || !SHA256.matcher(sha256).matches() || size <= 0) {
-            call.reject("Version illisible");
+            call.reject("Unreadable version");
             return;
         }
         downloads.execute(() -> {
-            // un même fichier n'est jamais écrit par deux téléchargements, même si l'application a été rouverte
+            // two downloads never write the same file, even if the app was reopened
             synchronized (Download.class) {
                 try {
                     File target = apk(version);
                     if (!target.exists()) Download.file(RELEASES + "/download/v" + version + "/" + APK, target, size, sha256, () -> !wifiOnly || !metered(), progress(size));
                     call.resolve();
                 } catch (Exception e) {
-                    call.reject("Téléchargement impossible", e);
+                    call.reject("Download failed", e);
                 }
             }
         });
@@ -158,12 +158,12 @@ public class UpdaterPlugin extends Plugin {
         };
     }
 
-    /** Répond dès qu'Android a pris la suite ; un échec plus tardif arrive par l'événement « failed ». */
+    /** Answers as soon as Android takes over; a later failure arrives through the "failed" event. */
     @PluginMethod
     public void install(PluginCall call) {
         String version = call.getString("version", "");
         if (!VERSION.matcher(version).matches() || !apk(version).exists()) {
-            call.reject("Version non téléchargée");
+            call.reject("Version not downloaded");
             return;
         }
         if (allowed()) {
@@ -174,7 +174,7 @@ public class UpdaterPlugin extends Plugin {
             Uri app = Uri.parse("package:" + getContext().getPackageName());
             startActivityForResult(call, new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, app), "onPermission");
         } catch (RuntimeException e) {
-            call.reject("Réglage introuvable", "NOT_ALLOWED", e);
+            call.reject("Setting not found", "NOT_ALLOWED", e);
         }
     }
 
@@ -182,11 +182,11 @@ public class UpdaterPlugin extends Plugin {
     private void onPermission(PluginCall call, ActivityResult result) {
         if (call == null) return;
         if (allowed()) commit(call);
-        else call.reject("Installation non autorisée", "NOT_ALLOWED");
+        else call.reject("Install not allowed", "NOT_ALLOWED");
     }
 
     private boolean allowed() {
-        // avant Android 8, l'installateur du système demande lui-même l'autorisation
+        // before Android 8, the system installer asks for permission itself
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getContext().getPackageManager().canRequestPackageInstalls();
     }
 
@@ -198,7 +198,7 @@ public class UpdaterPlugin extends Plugin {
                 send(apk);
             } catch (Exception e) {
                 installing = null;
-                call.reject("Installation impossible", e);
+                call.reject("Install failed", e);
             }
         });
     }
@@ -217,7 +217,7 @@ public class UpdaterPlugin extends Plugin {
         try {
             fill(installer, id, apk);
         } catch (IOException | RuntimeException e) {
-            installer.abandonSession(id); // sinon Android garde la place réservée
+            installer.abandonSession(id); // otherwise Android keeps the space reserved
             throw e;
         }
     }
@@ -229,7 +229,7 @@ public class UpdaterPlugin extends Plugin {
                 for (int n; (n = in.read(buffer)) != -1; ) out.write(buffer, 0, n);
                 content.fsync(out);
             }
-            // Android complète cet Intent avec le résultat : il doit être modifiable, et n'est destiné qu'à nous
+            // Android adds the result to this Intent, so it must be mutable; only we receive it
             int mutable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;
             Intent result = new Intent(RESULT).setPackage(getContext().getPackageName());
             content.commit(PendingIntent.getBroadcast(getContext(), id, result, PendingIntent.FLAG_UPDATE_CURRENT | mutable).getIntentSender());
@@ -237,7 +237,7 @@ public class UpdaterPlugin extends Plugin {
     }
 
     private void onInstallResult(Intent intent) {
-        // réponse à un essai précédent, abandonné depuis
+        // answer to an earlier attempt, abandoned since
         if (intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1) != session) return;
         PluginCall call = installing;
         installing = null;
@@ -249,10 +249,10 @@ public class UpdaterPlugin extends Plugin {
             return;
         }
         if (status == PackageInstaller.STATUS_SUCCESS || status == PackageInstaller.STATUS_FAILURE_ABORTED) {
-            if (call != null) call.resolve(); // fini, ou refusé par l'utilisateur : rien à signaler
+            if (call != null) call.resolve(); // done, or declined by the user: nothing to report
             return;
         }
-        String reason = "Installation refusée (" + status + ") : " + intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
+        String reason = "Install refused (" + status + "): " + intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
         Logger.error(reason);
         if (call != null) call.reject(reason);
         else notifyListeners("failed", new JSObject());
@@ -276,7 +276,7 @@ public class UpdaterPlugin extends Plugin {
 
     private File folder() {
         File folder = new File(getContext().getNoBackupFilesDir(), "updates");
-        if (!folder.isDirectory() && !folder.mkdirs()) Logger.warn("Dossier des mises à jour non créé");
+        if (!folder.isDirectory() && !folder.mkdirs()) Logger.warn("Update folder not created");
         return folder;
     }
 }

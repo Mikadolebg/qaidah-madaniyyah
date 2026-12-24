@@ -1,3 +1,4 @@
+import { fetchFile } from './file'
 import type { Clip } from './sequence'
 
 export interface PlayOptions {
@@ -61,8 +62,7 @@ export class Player {
   }
 
   private async fetchAudio(url: string): Promise<void> {
-    const response = await fetch(url)
-    if (!response.ok) throw new Error(`Audio ${url}: HTTP ${response.status}`)
+    const response = await fetchFile(url)
     const blob = await response.blob()
     if (url !== this.source) return // une autre page a été ouverte entre-temps
     const next = URL.createObjectURL(new Blob([blob], { type: 'audio/mpeg' }))

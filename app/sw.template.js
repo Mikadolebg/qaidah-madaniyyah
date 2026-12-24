@@ -21,6 +21,8 @@ self.addEventListener('activate', (event) => {
 /** Mémoire pleine : la page s'affiche quand même, elle n'est simplement pas gardée. */
 function keep(event, cache, response) {
   if (response.status !== 200) return
+  // page d'accueil renvoyée à la place d'un son ou d'une page manquante : ne jamais la garder
+  if (LASTING.test(event.request.url) && response.headers.get('content-type')?.includes('text/html')) return
   event.waitUntil(cache.put(event.request, response.clone()).catch((error) => console.warn('Non gardé hors connexion', error)))
 }
 

@@ -1,158 +1,101 @@
-import type { Lang } from './types'
+import ar from './locales/ar.json'
+import en from './locales/en.json'
+import type { Direction, Lang } from './types'
 
-const fr = {
-  title: 'La règle médinoise',
-  contents: 'Sommaire',
-  settings: 'Réglages',
-  close: 'Fermer',
-  playPage: 'Écouter la page',
-  playPart: 'Écouter cette partie',
-  playRow: 'Écouter la ligne',
-  stop: 'Arrêter',
-  next: 'Page suivante',
-  previous: 'Page précédente',
-  repeat: 'Je répète',
-  repeatHelp: 'Un silence après chaque lecture pour répéter à voix haute',
-  quiz: 'Quiz',
-  quizStart: 'Écoute, puis touche la bonne case',
-  quizAgain: 'Réécouter',
-  right: 'Bonne réponse',
-  wrong: 'Essaie encore',
-  quizEnd: 'Terminé',
-  quizLeave: 'Quitter le quiz',
-  quizRetry: 'Recommencer',
-  appSection: 'Application',
-  playSection: 'Lecture',
-  direction: 'Sens des pages',
-  rtl: '← De droite à gauche',
-  ltr: 'De gauche à droite →',
-  adult: 'adulte',
-  child: 'enfant',
-  slower: 'Plus lent',
-  faster: 'Plus rapide',
-  appLang: 'Langue de l’application',
-  edition: 'Langue des pages',
-  reader: 'Récitateur',
-  readerMissing: 'Cette page n’existe qu’avec le premier récitateur.',
-  speed: 'Vitesse',
-  times: 'Nombre de lectures',
-  less: 'Une lecture de moins',
-  more: 'Une lecture de plus',
-  autoTurn: 'Tourner la page à la fin',
-  chapter: 'Chapitre',
-  intro: 'Avant de commencer',
-  cover: 'Couverture',
-  page: 'Page',
-  noSound: 'Pas d’enregistrement pour cette page.',
-  soundError: 'Le son n’a pas pu être chargé. Vérifie ta connexion, puis réessaie.',
-  bookError: 'Le livre n’a pas pu être chargé. Vérifie ta connexion, puis recharge la page.',
-  listened: 'écoutée',
+export type Text = typeof en
+
+/**
+ * Langues de l'application, indépendantes de celles des pages.
+ * Pour en ajouter une : une ligne ici et un fichier dans locales/.
+ */
+export const APP_LANGS = [
+  { code: 'ar', name: 'العربية' },
+  { code: 'en', name: 'English' },
+  { code: 'fr', name: 'Français' },
+  { code: 'tr', name: 'Türkçe' },
+  { code: 'ur', name: 'اردو' },
+  { code: 'ru', name: 'Русский' },
+  { code: 'id', name: 'Bahasa Indonesia' },
+  { code: 'ms', name: 'Bahasa Melayu' },
+  { code: 'bn', name: 'বাংলা' },
+  { code: 'hi', name: 'हिन्दी' },
+  { code: 'fa', name: 'فارسی' },
+  { code: 'ps', name: 'پښتو' },
+  { code: 'ha', name: 'Hausa' },
+  { code: 'sw', name: 'Kiswahili' },
+  { code: 'so', name: 'Soomaali' },
+  { code: 'am', name: 'አማርኛ' },
+  { code: 'uz', name: 'O‘zbekcha' },
+  { code: 'kk', name: 'Қазақша' },
+  { code: 'ky', name: 'Кыргызча' },
+  { code: 'tg', name: 'Тоҷикӣ' },
+  { code: 'az', name: 'Azərbaycanca' },
+  { code: 'ku', name: 'Kurdî' },
+  { code: 'sq', name: 'Shqip' },
+  { code: 'bs', name: 'Bosanski' },
+  { code: 'es', name: 'Español' },
+  { code: 'de', name: 'Deutsch' },
+  { code: 'it', name: 'Italiano' },
+  { code: 'pt', name: 'Português' },
+  { code: 'nl', name: 'Nederlands' },
+  { code: 'zh', name: '中文' },
+  { code: 'ta', name: 'தமிழ்' },
+  { code: 'ml', name: 'മലയാളം' },
+] as const
+
+export type AppLang = (typeof APP_LANGS)[number]['code']
+
+/** Éditions du livre, dans l'ordre de la liste. */
+export const PAGE_LANGS: readonly Lang[] = ['ar', 'en', 'fr', 'ur', 'id', 'ms', 'bn', 'hi', 'fa', 'ru', 'es', 'it', 'pt', 'sq', 'ha', 'sw', 'ff', 'ml', 'zh']
+
+export type AnyLang = AppLang | Lang
+
+const RTL_PAGES: readonly Lang[] = ['ar', 'ur', 'fa']
+
+export const pageDirection = (lang: Lang): Direction => (RTL_PAGES.includes(lang) ? 'rtl' : 'ltr')
+
+export const APP_LANG_CODES: readonly AppLang[] = APP_LANGS.map(({ code }) => code)
+
+const RTL: readonly AppLang[] = ['ar', 'ur', 'fa', 'ps']
+const files = import.meta.glob<Text>(['./locales/*.json', '!./locales/en.json', '!./locales/ar.json'], { import: 'default' })
+// l'arabe est toujours là : le sommaire peut s'afficher en arabe dans toutes les langues
+const loaded = new Map<AppLang, Text>([['en', en], ['ar', ar]])
+
+/** Nom d'une langue dans cette langue. Le peul n'existe que comme édition du livre. */
+export const langName = (code: AnyLang): string =>
+  code === 'ff' ? 'Fulfulde' : (APP_LANGS.find((lang) => lang.code === code)?.name ?? code)
+
+export const textDirection = (code: AppLang): Direction => (RTL.includes(code) ? 'rtl' : 'ltr')
+
+/** Chaque langue n'est chargée qu'au moment où elle est choisie. */
+export async function loadText(code: AppLang): Promise<void> {
+  if (loaded.has(code)) return
+  const load = files[`./locales/${code}.json`]
+  if (!load) throw new Error(`Traduction absente : ${code}`)
+  loaded.set(code, await load())
 }
 
-export type Text = Record<keyof typeof fr, string>
+/** Langue réellement affichée : l'anglais tant que celle demandée n'est pas chargée. */
+export const shownLang = (code: AppLang): AppLang => (loaded.has(code) ? code : 'en')
 
-const en: Text = {
-  title: 'Al-Qā‘idah Al-Madaniyyah',
-  contents: 'Contents',
-  settings: 'Settings',
-  close: 'Close',
-  playPage: 'Play the page',
-  playPart: 'Play this part',
-  playRow: 'Play the row',
-  stop: 'Stop',
-  next: 'Next page',
-  previous: 'Previous page',
-  repeat: 'Repeat after',
-  repeatHelp: 'A pause after each reading so you can say it aloud',
-  quiz: 'Quiz',
-  quizStart: 'Listen, then tap the right box',
-  quizAgain: 'Listen again',
-  right: 'Correct',
-  wrong: 'Try again',
-  quizEnd: 'Done',
-  quizLeave: 'Leave the quiz',
-  quizRetry: 'Start again',
-  appSection: 'App',
-  playSection: 'Player',
-  direction: 'Page direction',
-  rtl: '← Right to left',
-  ltr: 'Left to right →',
-  adult: 'adult',
-  child: 'child',
-  slower: 'Slower',
-  faster: 'Faster',
-  appLang: 'App language',
-  edition: 'Page language',
-  reader: 'Reciter',
-  readerMissing: 'This page only exists with the first reciter.',
-  speed: 'Speed',
-  times: 'Number of readings',
-  less: 'One reading fewer',
-  more: 'One reading more',
-  autoTurn: 'Turn the page at the end',
-  chapter: 'Chapter',
-  intro: 'Before you start',
-  cover: 'Cover',
-  page: 'Page',
-  noSound: 'There is no recording for this page.',
-  soundError: 'The sound could not be loaded. Check your connection, then try again.',
-  bookError: 'The book could not be loaded. Check your connection, then reload the page.',
-  listened: 'played',
+/** Anglais tant que la langue demandée n'est pas chargée. */
+export const textOf = (code: AppLang): Text => loaded.get(code) ?? en
+
+/** Nom d'une langue dans la langue de l'application : « turc », « Turkish »… */
+export function translatedName(code: AnyLang, inLang: AppLang): string {
+  try {
+    return new Intl.DisplayNames([inLang, 'en'], { type: 'language' }).of(code) ?? code
+  } catch {
+    return langName(code)
+  }
 }
 
-const ar: Text = {
-  title: 'القاعدة المدنية',
-  contents: 'الفهرس',
-  settings: 'الإعدادات',
-  close: 'إغلاق',
-  playPage: 'استمع إلى الصفحة',
-  playPart: 'استمع إلى هذا الجزء',
-  playRow: 'استمع إلى السطر',
-  stop: 'إيقاف',
-  next: 'الصفحة التالية',
-  previous: 'الصفحة السابقة',
-  repeat: 'أردّد',
-  repeatHelp: 'سكتة بعد كل قراءة لتردّد بصوت مرتفع',
-  quiz: 'اختبار',
-  quizStart: 'استمع ثم المس المربع الصحيح',
-  quizAgain: 'أعد الاستماع',
-  right: 'أحسنت',
-  wrong: 'حاول مرة أخرى',
-  quizEnd: 'انتهى',
-  quizLeave: 'الخروج من الاختبار',
-  quizRetry: 'ابدأ من جديد',
-  appSection: 'التطبيق',
-  playSection: 'الاستماع',
-  direction: 'اتجاه الصفحات',
-  rtl: 'من اليمين إلى اليسار ←',
-  ltr: '→ من اليسار إلى اليمين',
-  adult: 'بالغ',
-  child: 'طفل',
-  slower: 'أبطأ',
-  faster: 'أسرع',
-  appLang: 'لغة التطبيق',
-  edition: 'لغة الصفحات',
-  reader: 'القارئ',
-  readerMissing: 'هذه الصفحة متوفرة بصوت القارئ الأول فقط.',
-  speed: 'السرعة',
-  times: 'عدد مرات القراءة',
-  less: 'قراءة أقل',
-  more: 'قراءة أكثر',
-  autoTurn: 'الانتقال إلى الصفحة التالية عند الانتهاء',
-  chapter: 'الباب',
-  intro: 'قبل البدء',
-  cover: 'الغلاف',
-  page: 'صفحة',
-  noSound: 'لا يوجد تسجيل لهذه الصفحة.',
-  soundError: 'تعذر تحميل الصوت. تحقق من الاتصال ثم أعد المحاولة.',
-  bookError: 'تعذر تحميل الكتاب. تحقق من الاتصال ثم أعد تحميل الصفحة.',
-  listened: 'استُمع إليها',
-}
+const plain = (text: string): string => text.normalize('NFD').replace(/[\p{M}'’‘ʻʼ]/gu, '').toLowerCase()
 
-export const TEXTS: Record<Lang, Text> = { ar, en, fr }
-export const LANG_NAMES: Record<Lang, string> = { ar: 'العربية', en: 'English', fr: 'Français' }
-export const READER_NAMES = {
-  ar: { abdullah: 'عبد الله الوائلي', ibraheem: 'إبراهيم أسعد محمد' },
-  en: { abdullah: 'Abdullah Al-Waayely', ibraheem: 'Ibraheem Asad Muhammad' },
-  fr: { abdullah: 'Abdullah Al-Waayely', ibraheem: 'Ibraheem Asad Muhammad' },
-} as const
+/** Cherche dans le nom d'origine, le nom traduit, le nom anglais et le code. */
+export function findLangs<T extends AnyLang>(query: string, inLang: AppLang, among: readonly T[]): readonly T[] {
+  const wanted = plain(query.trim())
+  return among.filter((code) =>
+    [langName(code), translatedName(code, inLang), translatedName(code, 'en'), code].some((text) => plain(text).includes(wanted)),
+  )
+}

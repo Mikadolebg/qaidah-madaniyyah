@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'vitest'
 import { echoPause, flowsInto } from '../src/player'
 import { answer, canQuiz, isOver, stars, startQuiz } from '../src/quiz'
-import { answerClip, clipsFor, rowsOf } from '../src/sequence'
+import { answerClip, boxesOf, clipsFor, rowsOf } from '../src/sequence'
 import { readingDirection, readProgress, readSettings, withHeard, withStars } from '../src/store'
 import type { Page, Unit } from '../src/types'
 
 const cell = (tx: string, x: number, y: number, spans: [number, number][], extra: Partial<Unit> = {}): Unit => ({
-  k: 'cell', tx, g: 0, b: { ar: [[x, y, 20, 10]], fr: [[x, y, 20, 10]] }, a: { abdullah: spans }, q: tx, ...extra,
+  k: 'cell', tx, g: 0, b: { ar: [[x, y, 20, 10]], fr: [[x, y, 20, 10]] }, a: spans, q: tx, ...extra,
 })
 
 const page: Page = {
-  n: 23, ch: 2, readers: ['abdullah'],
+  n: 23, ch: 2, sound: true,
   u: [
     cell('أ', 75, 10, [[1, 1.5]]),
     cell('ب', 50, 10, [[3, 3.5], [5, 5.6]]),
@@ -21,19 +21,27 @@ const page: Page = {
 
 describe('séquence de lecture', () => {
   test('lit les segments dans l’ordre de l’enregistrement avec une petite marge', () => {
-    const clips = clipsFor(page, [1, 0], 'abdullah', 'ar')
+    const clips = clipsFor(page, [1, 0], 'ar')
     expect(clips.map((c) => [c.unit, c.step])).toEqual([[0, 0], [1, 0], [1, 1]])
     expect(clips[0].start).toBeLessThan(1)
     expect(clips[0].end).toBeGreaterThan(1.5)
   })
 
   test('ne lit jamais une case absente de l’édition affichée', () => {
-    expect(clipsFor(page, [2, 3], 'abdullah', 'fr').map((c) => c.unit)).toEqual([2])
-    expect(clipsFor(page, [2, 3], 'abdullah', 'ar').map((c) => c.unit)).toEqual([2, 3])
+    expect(clipsFor(page, [2, 3], 'fr').map((c) => c.unit)).toEqual([2])
+    expect(clipsFor(page, [2, 3], 'ar').map((c) => c.unit)).toEqual([2, 3])
+  })
+
+  test('une traduction hérite des cadres français, sauf quand elle a les siens', () => {
+    const unit = cell('أ', 75, 10, [[1, 2]], { b: { ar: [[1, 1, 5, 5]], fr: [[2, 2, 5, 5]], ur: [[3, 3, 5, 5]] } })
+    expect(boxesOf(unit, 'ru')).toEqual([[2, 2, 5, 5]])
+    expect(boxesOf(unit, 'ur')).toEqual([[3, 3, 5, 5]])
+    expect(boxesOf(unit, 'en')).toEqual([])
+    expect(clipsFor(page, [2, 3], 'ru').map((c) => c.unit)).toEqual([2])
   })
 
   test('prend le dernier segment comme réponse complète', () => {
-    expect(answerClip(page, 1, 'abdullah', 'ar')?.step).toBe(1)
+    expect(answerClip(page, 1, 'ar')?.step).toBe(1)
   })
 
   test('regroupe les cases par ligne', () => {
@@ -41,7 +49,7 @@ describe('séquence de lecture', () => {
   })
 
   test('enchaîne les segments proches mais saute les longs vides', () => {
-    const [a, b] = clipsFor(page, [0, 1], 'abdullah', 'ar')
+    const [a, b] = clipsFor(page, [0, 1], 'ar')
     expect(flowsInto(a, b)).toBe(true)
     expect(flowsInto(a, { ...b, start: 30 })).toBe(false)
     expect(flowsInto(a, { ...b, order: 5 })).toBe(false)
@@ -80,13 +88,15 @@ describe('quiz', () => {
 describe('mémoire', () => {
   test('ignore les réglages abîmés ou inconnus', () => {
     expect(readSettings('{oops').rate).toBe(1)
-    expect(readSettings('{"rate":99,"page":-4,"lang":"xx","reader":"z"}')).toMatchObject({ rate: 1, page: 0, reader: 'abdullah' })
+    expect(readSettings('{"rate":99,"page":-4,"lang":"xx"}')).toMatchObject({ rate: 1, page: 0 })
     expect(readSettings('{"rate":0.8,"page":24,"lang":"fr","echo":true}')).toMatchObject({ rate: 0.75, page: 24, lang: 'fr', echo: true })
   })
 
   test('sépare la langue de l’application de celle des pages', () => {
     expect(readSettings('{"ui":"fr","lang":"ar"}')).toMatchObject({ ui: 'fr', lang: 'ar' })
     expect(readSettings('{"ui":"xx","lang":"ar"}')).toMatchObject({ ui: 'ar', lang: 'ar' })
+    expect(readSettings('{"ui":"tr","lang":"tr"}')).toMatchObject({ ui: 'tr', lang: 'ar' })
+    expect(readSettings('{"ui":"en","lang":"ff"}')).toMatchObject({ ui: 'en', lang: 'ff' })
   })
 
   test('reprend l’ancienne langue unique pour les deux réglages', () => {
@@ -97,8 +107,8 @@ describe('mémoire', () => {
     expect([7, 99, 0, 100, 2.5, '4'].map((times) => readSettings(JSON.stringify({ times })).times)).toEqual([7, 99, 1, 1, 1, 1])
   })
 
-  test('premier lancement : application en anglais, pages arabes, récitateur adulte', () => {
-    expect(readSettings(null)).toMatchObject({ ui: 'en', lang: 'ar', reader: 'abdullah', rate: 1, times: 1 })
+  test('premier lancement : application en anglais, pages arabes', () => {
+    expect(readSettings(null)).toMatchObject({ ui: 'en', lang: 'ar', rate: 1, times: 1 })
     expect(readingDirection(readSettings(null))).toBe('rtl')
   })
 
@@ -106,6 +116,10 @@ describe('mémoire', () => {
     expect(readingDirection(readSettings('{"lang":"fr"}'))).toBe('ltr')
     expect(readingDirection(readSettings('{"lang":"fr","direction":"rtl"}'))).toBe('rtl')
     expect(readingDirection(readSettings('{"lang":"ar","direction":"oblique"}'))).toBe('rtl')
+  })
+
+  test('oublie l’ancien choix de récitateur', () => {
+    expect(readSettings('{"reader":"ibraheem","page":24}')).not.toHaveProperty('reader')
   })
 
   test('ramène les anciennes vitesses au cran de 0,25 le plus proche', () => {

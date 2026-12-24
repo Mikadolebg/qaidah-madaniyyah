@@ -25,6 +25,8 @@ function serviceWorker(): Plugin {
 export default defineConfig({
   base: './',
   build: { target: 'es2022' },
+  // le projet Android contient une copie de tout le site : le surveiller ralentit tout
+  server: { watch: { ignored: ['**/android/**', '**/dist/**', '**/tools/**'] } },
   plugins: [serviceWorker()],
   test: { environment: 'jsdom' },
 })

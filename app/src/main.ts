@@ -1,18 +1,26 @@
+import { App as NativeApp } from '@capacitor/app'
+import { Capacitor } from '@capacitor/core'
 import '@fontsource-variable/readex-pro'
 import './style.css'
 import { h, icon, redraw } from './dom'
-import { TEXTS } from './i18n'
-import { PageView, imageUrl } from './pageview'
+import { Effects } from './effects'
+import { fetchFile } from './file'
+import { APP_LANG_CODES, loadText, PAGE_LANGS, shownLang, textDirection, textOf, type AppLang } from './i18n'
+import { pageImage, piecesInUse } from './pageimage'
+import { PageView } from './pageview'
 import { Player } from './player'
 import { answer, canQuiz, isCorrect, isOver, stars, startQuiz, type QuizState } from './quiz'
 import { answerClip, clipsFor, pageUnits, type Clip } from './sequence'
-import { contentsList, openSheet, settingsForm } from './sheets'
-import { loadProgress, loadSettings, readingDirection, saveProgress, saveSettings, type Settings, withHeard, withStars } from './store'
-import type { Book, Page, Reader } from './types'
+import { closeSheet, contentsList, languageList, openSheet, settingsForm } from './sheets'
+import { loadProgress, loadSettings, postponeUpdate, readingDirection, saveProgress, saveSettings, type Settings, updatePostponed, withHeard, withStars } from './store'
+import type { Book, Lang, Page } from './types'
+import { drawUpdatePanel, offerInstall, updatePanel } from './updatepanel'
+import { updater, Updates } from './updates'
 
 const SWIPE_PX = 48
 const NEXT_QUESTION_MS = 750
 const TOAST_MS = 3600
+const native = Capacitor.isNativePlatform()
 
 class App {
   private settings: Settings = loadSettings()
@@ -22,7 +30,15 @@ class App {
   private wholePage = false
   /** chaque demande de lecture annule la précédente, même si son son se charge encore */
   private request = 0
+  private langRequest = 0
+  /** la page affichée n'a pas pu être chargée */
+  private incomplete = false
   private toastTimer = 0
+  private questionTimer = 0
+  /** bonne réponse donnée, question suivante pas encore posée : un double toucher ne compte pas */
+  private betweenQuestions = false
+  /** application Android de GitHub seulement */
+  private updates: Updates | undefined
   private readonly numbers: readonly number[]
 
   private readonly stage = h('main', { class: 'stage' })
@@ -30,6 +46,7 @@ class App {
   private readonly bottom = h('footer', { class: 'bottom' })
   private readonly live = h('div', { class: 'unseen', 'aria-live': 'assertive' })
   private readonly toast = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' })
+  private readonly effects = new Effects()
   private readonly player = new Player({
     onClip: (clip, echoing) => this.onClip(clip, echoing),
     onStop: (finished) => this.onStop(finished),
@@ -44,14 +61,39 @@ class App {
     root.append(this.top, this.stage, this.bottom, this.toast, this.live)
     this.listen()
     this.show(this.fromHash() ?? this.settings.page, 0)
+    if (Capacitor.isPluginAvailable('Updater')) void this.startUpdates().catch((error: unknown) => console.error('Mises à jour indisponibles', error))
+  }
+
+  private async startUpdates(): Promise<void> {
+    const { version } = await NativeApp.getInfo()
+    const updates = new Updates(updater, version, () => this.drawUpdates())
+    this.updates = updates
+    if (!this.settings.autoUpdate || !(await updates.atLaunch())) return
+    // l'élève a pu commencer pendant la recherche : on ne l'interrompt pas, le bouton des réglages porte un point
+    if (this.player.playing || this.quiz || document.querySelector('dialog[open]') || updatePostponed()) return
+    postponeUpdate()
+    offerInstall(updates, this.settings.ui)
+  }
+
+  private drawUpdates(): void {
+    const { t, updates } = this
+    const button = this.top.querySelector('[data-key="settings"]')
+    button?.classList.toggle('news', !!updates?.waiting)
+    button?.setAttribute('aria-label', updates?.waiting ? `${t.settings} (${t.updates})` : t.settings)
+    const panel = document.querySelector<HTMLElement>('.updates')
+    if (panel && updates) drawUpdatePanel(panel, updates, this.settings.ui)
   }
 
   private get t() {
-    return TEXTS[this.settings.ui]
+    return textOf(this.settings.ui)
   }
 
   private get page(): Page | undefined {
     return this.book.pages.find((p) => p.n === this.settings.page)
+  }
+
+  private get uiDirection() {
+    return textDirection(shownLang(this.settings.ui))
   }
 
   /** sens dans lequel on tourne les pages, indépendant de la langue de l'application */
@@ -59,21 +101,25 @@ class App {
     return readingDirection(this.settings) === 'rtl'
   }
 
-  private get reader(): Reader {
-    const available = this.page?.readers ?? []
-    return available.includes(this.settings.reader) ? this.settings.reader : 'abdullah'
-  }
-
   private fromHash(): number | undefined {
     const n = Number(/^#\/(\d{1,3})$/.exec(location.hash)?.[1])
     return this.numbers.includes(n) ? n : undefined
   }
 
+  /** Ce qui a été chargé avant que le mode hors connexion soit prêt est redemandé, pour être gardé. */
+  private keepOffline(): void {
+    const sound = this.page?.sound ? [this.audioUrl()] : []
+    for (const url of [...piecesInUse(), ...sound]) fetch(url).catch((error: unknown) => console.warn('Non gardé hors connexion', error))
+  }
+
   private listen(): void {
+    navigator.serviceWorker?.addEventListener('controllerchange', () => this.keepOffline())
+    if (native) void NativeApp.addListener('backButton', () => this.goBack())
     addEventListener('hashchange', () => {
       const n = this.fromHash()
       if (n !== undefined && n !== this.settings.page) this.show(n, 0)
     })
+    addEventListener('online', () => this.incomplete && this.show(this.settings.page, 0))
     addEventListener('keydown', (event) => {
       if (document.querySelector('dialog[open]') || event.ctrlKey || event.metaKey || event.altKey) return
       if (event.key === 'ArrowLeft') this.turn(this.rtl ? 1 : -1)
@@ -96,6 +142,14 @@ class App {
     })
   }
 
+  /** Bouton Retour d'Android : ferme le panneau du dessus, puis le quiz, puis l'application. */
+  private goBack(): void {
+    const sheet = [...document.querySelectorAll('dialog')].filter((dialog) => dialog.open).at(-1)
+    if (sheet) closeSheet(sheet)
+    else if (this.quiz) this.leaveQuiz()
+    else void NativeApp.exitApp()
+  }
+
   private update(patch: Partial<Settings>): void {
     this.settings = { ...this.settings, ...patch }
     saveSettings(this.settings)
@@ -108,16 +162,22 @@ class App {
 
   private show(number: number, direction: -1 | 0 | 1): void {
     this.request++
+    this.incomplete = false
     this.player.stop()
     this.quiz = undefined
     this.update({ page: this.numbers.includes(number) ? number : 0 })
     history.replaceState(null, '', `#/${this.settings.page}`)
-    document.documentElement.lang = this.settings.ui
-    document.documentElement.dir = this.settings.ui === 'ar' ? 'rtl' : 'ltr'
+    document.documentElement.lang = shownLang(this.settings.ui)
+    document.documentElement.dir = this.uiDirection
     document.title = this.t.title
     this.view = new PageView(this.page, this.settings.page, this.settings.lang, this.t, {
       unit: (index) => this.onUnit(index),
       units: (list) => void this.playUnits(list),
+      failed: (error) => {
+        console.error('Page non affichée', error)
+        this.incomplete = true
+        this.say(this.t.bookError)
+      },
     })
     if (direction) this.view.root.classList.add((direction > 0) === this.rtl ? 'from-left' : 'from-right')
     this.stage.replaceChildren(this.view.root)
@@ -127,12 +187,17 @@ class App {
 
   private prepareNext(): void {
     const next = this.numbers[this.numbers.indexOf(this.settings.page) + 1]
-    if (next !== undefined) new Image().src = imageUrl(this.settings.lang, next)
-    if (this.page?.readers.length) this.player.load(this.audioUrl()).catch((error: unknown) => console.warn('Son non préchargé', error))
+    const { lang, page } = this.settings
+    // la page affichée d'abord ; la suivante seulement si l'on s'arrête ici
+    if (next !== undefined)
+      pageImage(lang, page)
+        .then(() => (this.settings.page === page && this.settings.lang === lang ? pageImage(lang, next) : undefined))
+        .catch((error: unknown) => console.warn('Page suivante non préparée', error))
+    if (this.page?.sound) this.player.load(this.audioUrl()).catch((error: unknown) => console.warn('Son non préchargé', error))
   }
 
   private audioUrl(): string {
-    return `./audio/${this.reader}/${String(this.settings.page).padStart(3, '0')}.mp3`
+    return `./audio/abdullah/${String(this.settings.page).padStart(3, '0')}.mp3`
   }
 
   private onUnit(index: number): void {
@@ -143,7 +208,7 @@ class App {
   private async playUnits(units: readonly number[], whole = false): Promise<void> {
     const page = this.page
     if (!page || this.quiz) return
-    await this.playClips(clipsFor(page, units, this.reader, this.settings.lang), whole)
+    await this.playClips(clipsFor(page, units, this.settings.lang), whole)
   }
 
   private async playClips(clips: readonly Clip[], whole = false, plain = false): Promise<void> {
@@ -173,7 +238,7 @@ class App {
       saveProgress(this.progress)
       if (this.settings.autoTurn && this.numbers.at(-1) !== this.settings.page) {
         this.turn(1)
-        if (this.page?.readers.length) void this.playUnits(pageUnits(this.page), true)
+        if (this.page?.sound) void this.playUnits(pageUnits(this.page), true)
         return
       }
     }
@@ -189,15 +254,22 @@ class App {
   }
 
   private ask(): void {
+    window.clearTimeout(this.questionTimer)
+    this.betweenQuestions = false
     if (!this.quiz || !this.page || isOver(this.quiz)) return
-    const clip = answerClip(this.page, this.quiz.questions[this.quiz.index], this.reader, this.settings.lang)
+    const clip = answerClip(this.page, this.quiz.questions[this.quiz.index], this.settings.lang)
     if (clip) void this.playClips([clip], false, true)
   }
 
   private onAnswer(index: number): void {
-    if (!this.quiz || !this.page || isOver(this.quiz) || !this.page.u[index].q) return
+    if (!this.quiz || !this.page || this.betweenQuestions || isOver(this.quiz) || !this.page.u[index].q) return
     const right = isCorrect(this.page, this.quiz, index)
+    this.betweenQuestions = right
     this.quiz = answer(this.page, this.quiz, index)
+    // la voix se tait, le bruit répond, puis la question est répétée ou la suivante est posée
+    this.request++
+    this.player.stop()
+    void this.effects.play(right ? 'right' : 'wrong')
     this.view.mark(index, right ? 'right' : 'wrong')
     this.live.textContent = ''
     this.live.textContent = right ? this.t.right : this.t.wrong
@@ -206,11 +278,12 @@ class App {
       saveProgress(this.progress)
     }
     this.drawBars()
-    const page = this.settings.page
-    window.setTimeout(() => page === this.settings.page && this.ask(), NEXT_QUESTION_MS)
+    window.clearTimeout(this.questionTimer)
+    this.questionTimer = window.setTimeout(() => this.ask(), NEXT_QUESTION_MS)
   }
 
   private leaveQuiz(): void {
+    this.request++ // la question peut encore être en chargement
     this.quiz = undefined
     this.player.stop()
     this.drawBars()
@@ -218,7 +291,7 @@ class App {
 
   private say(message: string): void {
     // un panneau ouvert recouvre tout le reste : le message s'affiche alors dedans
-    ;(document.querySelector('dialog[open]') ?? this.top.parentElement)?.append(this.toast)
+    ;([...document.querySelectorAll('dialog[open]')].at(-1) ?? this.top.parentElement)?.append(this.toast)
     this.toast.textContent = message
     this.toast.classList.add('show')
     window.clearTimeout(this.toastTimer)
@@ -226,38 +299,80 @@ class App {
   }
 
   private openContents(): void {
-    const sheet = openSheet(this.t.contents, this.t.close, contentsList(this.book, this.settings, this.progress, (page) => {
-      sheet.close()
+    const go = (page: number): void => {
+      closeSheet(sheet)
       this.show(page, 0)
-    }))
+    }
+    const showArabicTitles = (arabicTitles: boolean): void => this.update({ arabicTitles })
+    const sheet = openSheet(this.t.contents, this.t.close, contentsList(this.book, this.settings, this.progress, { go, showArabicTitles }), 'start')
   }
 
-  private openSettings(): void {
-    const sheet = openSheet(this.t.settings, this.t.close, settingsForm(this.settings, (patch) => {
+  private openSettings(): HTMLDialogElement {
+    const change = (patch: Partial<Settings>): void => {
       this.update(patch)
+      if (patch.autoUpdate !== undefined) {
+        if (patch.autoUpdate) void this.updates?.atLaunch()
+        return
+      }
       if (patch.direction) {
         this.drawBars()
         return
       }
-      if (patch.ui || patch.lang) {
-        this.show(this.settings.page, 0)
-        // textes et sens par défaut peuvent changer : le panneau est redessiné au même endroit
-        const { scrollTop } = sheet
-        sheet.close()
-        this.openSettings()
-        const reopened = document.querySelector<HTMLElement>('dialog[open]')
-        reopened?.querySelector<HTMLElement>(`input[name="${patch.ui ? 'ui' : 'lang'}"]:checked`)?.focus({ preventScroll: true })
-        reopened?.scrollTo(0, scrollTop)
-        return
-      }
       this.player.stop()
-      if (patch.reader && this.page?.readers.length && !this.page.readers.includes(patch.reader)) this.say(this.t.readerMissing)
       this.drawBars()
-    }))
+    }
+    const sheet = openSheet(this.t.settings, this.t.close, settingsForm(this.settings, { change, chooseAppLang: () => this.openAppLangs(sheet), choosePageLang: () => this.openPageLangs(sheet) }, this.updates && updatePanel(this.updates, this.settings.ui)), 'end')
     // le bouton d'origine a pu être redessiné : on lui rend le focus à la fermeture
     sheet.addEventListener('close', () => {
       if (!document.querySelector('dialog[open]')) this.top.querySelector<HTMLElement>('[data-key="settings"]')?.focus()
     })
+    return sheet
+  }
+
+  /** Textes et sens par défaut ont pu changer : le panneau est redessiné au même endroit. */
+  private reopenSettings(sheet: HTMLDialogElement, focus: string): void {
+    const { scrollTop } = sheet
+    closeSheet(sheet)
+    const reopened = this.openSettings()
+    reopened.classList.add('still')
+    reopened.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true })
+    reopened.scrollTo(0, scrollTop)
+  }
+
+  private openAppLangs(settings: HTMLDialogElement): void {
+    const list = this.openList(this.t.appLang, languageList(APP_LANG_CODES, this.settings.ui, this.settings.ui, (code) => void this.changeAppLang(code, list, settings)))
+  }
+
+  private openPageLangs(settings: HTMLDialogElement): void {
+    const pick = (lang: Lang): void => {
+      this.update({ lang })
+      closeSheet(list)
+      this.show(this.settings.page, 0)
+      this.reopenSettings(settings, '[data-key="lang"]')
+    }
+    const list = this.openList(this.t.edition, languageList(PAGE_LANGS, this.settings.lang, this.settings.ui, pick))
+  }
+
+  private openList(title: string, content: HTMLElement): HTMLDialogElement {
+    const list = openSheet(title, this.t.close, content, 'end')
+    list.querySelector('[aria-current]')?.scrollIntoView({ block: 'center' })
+    return list
+  }
+
+  private async changeAppLang(ui: AppLang, list: HTMLDialogElement, settings: HTMLDialogElement): Promise<void> {
+    const request = ++this.langRequest
+    try {
+      await loadText(ui)
+    } catch (error) {
+      console.error('Langue non chargée', error)
+      this.say(this.t.bookError)
+      return
+    }
+    if (request !== this.langRequest || !list.open) return // autre langue choisie entre-temps, ou panneau fermé
+    this.update({ ui })
+    closeSheet(list)
+    this.show(this.settings.page, 0)
+    this.reopenSettings(settings, '[data-key="ui"]')
   }
 
   private drawBars(): void {
@@ -265,9 +380,10 @@ class App {
     const chapter = this.book.chapters.find((c) => c.n === page?.ch)
     redraw(this.top, [
       h('button', { class: 'tool', 'data-key': 'contents', type: 'button', 'aria-label': t.contents, title: t.contents, onclick: () => this.openContents() }, icon('menu')),
-      h('p', {}, h('b', {}, chapter ? chapter.t[this.settings.ui] : t.title), chapter ? h('span', {}, `${t.chapter} ${chapter.n}`) : null),
+      h('p', {}, h('b', {}, chapter ? t.chapters[chapter.n - 1] : t.title), chapter ? h('span', {}, `${t.chapter} ${chapter.n}`) : null),
       h('button', { class: 'tool', 'data-key': 'settings', type: 'button', 'aria-label': t.settings, title: t.settings, onclick: () => this.openSettings() }, icon('tune')),
     ])
+    this.drawUpdates()
     this.stage.classList.toggle('quizzing', !!this.quiz)
     redraw(this.bottom, this.quiz ? this.quizBar(this.quiz) : this.playBar())
   }
@@ -275,7 +391,7 @@ class App {
   private playBar(): HTMLElement[] {
     const { t, page } = this
     const at = this.numbers.indexOf(this.settings.page)
-    const audible = !!page?.readers.length
+    const audible = !!page?.sound
     const arrow = (direction: 1 | -1) =>
       h('button', { class: 'tool arrow', 'data-key': `turn${direction}`, type: 'button', disabled: this.numbers[at + direction] === undefined, 'aria-label': direction > 0 ? t.next : t.previous, title: direction > 0 ? t.next : t.previous, onclick: () => this.turn(direction) }, icon((direction > 0) === this.rtl ? 'left' : 'right'))
     const playing = this.player.playing
@@ -283,7 +399,7 @@ class App {
     const echo = h('button', { class: 'mode', 'data-key': 'echo', type: 'button', disabled: !audible, 'aria-pressed': String(this.settings.echo), title: t.repeatHelp, onclick: () => { this.player.stop(); this.update({ echo: !this.settings.echo }); this.drawBars() } }, icon('mic'), h('span', {}, t.repeat))
     const quiz = h('button', { class: 'mode', 'data-key': 'quiz', type: 'button', disabled: !page || !canQuiz(page, this.settings.lang), title: t.quizStart, onclick: () => this.beginQuiz() }, icon('ear'), h('span', {}, t.quiz))
     // l'interface et le livre peuvent avoir des sens opposés : chaque flèche reste du côté qu'elle montre
-    const first = (this.settings.ui === 'ar') === this.rtl ? -1 : 1
+    const first = (this.uiDirection === 'rtl') === this.rtl ? -1 : 1
     return [arrow(first), echo, main, quiz, arrow(first === 1 ? -1 : 1)]
   }
 
@@ -310,19 +426,20 @@ class App {
 async function start(): Promise<void> {
   const root = document.querySelector<HTMLElement>('#app')
   if (!root) throw new Error('#app absent')
+  const { ui } = loadSettings()
+  // sans la traduction, l'application s'ouvre quand même, en anglais
+  await loadText(ui).catch((error: unknown) => console.warn('Langue non chargée', error))
   try {
-    const response = await fetch('./data/book.json')
-    if (!response.ok) throw new Error(`book.json: HTTP ${response.status}`)
+    const response = await fetchFile('./data/book.json')
     new App(root, (await response.json()) as Book)
   } catch (error) {
     console.error('Livre non chargé', error)
-    root.append(h('p', { class: 'fatal', role: 'alert' }, TEXTS[loadSettings().ui].bookError))
+    root.append(h('p', { class: 'fatal', role: 'alert' }, textOf(ui).bookError))
   }
 }
 
 void start()
 // Dans l'app Android, tous les fichiers sont déjà embarqués.
-const native = (window as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.() === true
 if ('serviceWorker' in navigator && import.meta.env.PROD && window.isSecureContext && !native) {
   navigator.serviceWorker.register('./sw.js').catch((error: unknown) => console.warn('Mode hors connexion indisponible', error))
 }

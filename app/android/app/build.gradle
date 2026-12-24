@@ -1,5 +1,14 @@
 apply plugin: 'com.android.application'
 
+// une seule version à changer, celle de package.json : 1.2.3 donne le numéro interne 10203
+def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def versionParts = appVersion.tokenize('.')*.toInteger()
+
+// clé de signature, rangée hors du dépôt : sans elle, seule la version d'essai se construit
+def signingFile = file(findProperty('qaidahSigning') ?: "${rootDir}/../../../qaidah-signature/signing.properties")
+def signing = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
 android {
     namespace = "org.qaidah.madaniyyah"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +16,8 @@ android {
         applicationId "org.qaidah.madaniyyah"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]
+        versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +25,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (signingFile.exists()) {
+            release {
+                storeFile new File(signingFile.parentFile, signing.storeFile)
+                storePassword signing.storePassword
+                keyAlias signing.keyAlias
+                keyPassword signing.keyPassword
+            }
+        }
+    }
+    // « github » se met à jour elle-même ; « play » laisse Google Play le faire, comme il l'exige
+    flavorDimensions = ['store']
+    productFlavors {
+        github { dimension = 'store' }
+        play { dimension = 'store' }
+    }
     buildTypes {
         release {
+            if (signingFile.exists()) signingConfig = signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

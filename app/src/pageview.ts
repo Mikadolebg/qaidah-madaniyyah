@@ -1,11 +1,13 @@
 import { h, icon } from './dom'
-import { rowsOf, type Clip } from './sequence'
+import { pageImage } from './pageimage'
+import { boxesOf, rowsOf, type Clip } from './sequence'
 import type { Text } from './i18n'
 import type { Box, Lang, Page } from './types'
 
 export interface PageHandlers {
   unit(index: number): void
   units(list: readonly number[]): void
+  failed(error: unknown): void
 }
 
 const MARK_MS = 700
@@ -14,8 +16,8 @@ const PAGE_H = 680.315
 
 const place = (box: Box): string => `left:${box[0]}%;top:${box[1]}%;width:${box[2]}%;height:${box[3]}%`
 
-export const imageUrl = (lang: Lang, page: number): string =>
-  page === 0 ? `./pages/${lang}/cover.webp` : `./pages/${lang}/${String(page).padStart(3, '0')}.svg`
+/** Seuls les PDF arabe et anglais donnent la position de chaque lettre. */
+const WITH_LETTERS: readonly Lang[] = ['ar', 'en']
 
 /** Une page du livre, et par-dessus des zones invisibles posées exactement sur chaque case. */
 export class PageView {
@@ -24,12 +26,13 @@ export class PageView {
   private readonly letters = h('i', { class: 'letters', hidden: true })
 
   constructor(private readonly page: Page | undefined, private readonly number: number, private readonly lang: Lang, t: Text, on: PageHandlers) {
-    const image = h('img', { src: imageUrl(lang, number), alt: number ? `${t.page} ${number}` : t.cover, draggable: 'false', width: PAGE_W, height: PAGE_H })
+    const image = h('img', { alt: number ? `${t.page} ${number}` : t.cover, draggable: 'false', width: PAGE_W, height: PAGE_H })
     this.root = h('div', { class: 'page', 'data-page': number }, image)
+    pageImage(lang, number).then((src) => (image.src = src), (error: unknown) => this.root.isConnected && on.failed(error))
     if (!page) return
     page.u.forEach((unit, index) => {
-      const boxes = unit.b[lang]
-      if (!boxes?.length || !Object.keys(unit.a).length) return
+      const boxes = boxesOf(unit, lang)
+      if (!boxes.length || !unit.a.length) return
       const nodes = boxes.map((box, k) =>
         h('button', { class: `spot ${unit.k}`, style: place(box), type: 'button', lang: 'ar', 'aria-label': unit.tx || `${t.page} ${number}`, tabindex: k ? -1 : 0, 'data-unit': index, onclick: () => on.unit(index) }),
       )
@@ -45,7 +48,7 @@ export class PageView {
     for (const group of groups) {
       const members = page.u.flatMap((u, i) => (u.g === group ? [i] : []))
       const title = page.u[members[0]]
-      const box = title.k === 'title' || title.k === 'label' ? title.b[this.lang]?.[0] : undefined
+      const box = title.k === 'title' || title.k === 'label' ? boxesOf(title, this.lang)[0] : undefined
       if (!box || members.length < 2) continue
       const right = 100 - box[0] - box[2]
       this.root.append(
@@ -67,8 +70,8 @@ export class PageView {
     if (!clip || index === undefined || !this.page) return
     const unit = this.page.u[index]
     for (const target of unit.of ?? [index]) for (const node of this.spots.get(target) ?? []) node.classList.add('on', ...(echoing ? ['echo'] : []))
-    const box = unit.b[this.lang]?.[0]
-    const range = this.lang === 'fr' || unit.st?.length !== clip.steps ? undefined : unit.st[clip.step]
+    const box = boxesOf(unit, this.lang)[0]
+    const range = !WITH_LETTERS.includes(this.lang) || unit.st?.length !== clip.steps ? undefined : unit.st[clip.step]
     if (!box || !range) return
     this.letters.setAttribute('style', place([box[0] + (box[2] * range[0]) / 100, box[1], (box[2] * range[1]) / 100, box[3]]))
     this.letters.hidden = false

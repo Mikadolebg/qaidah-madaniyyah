@@ -13,3 +13,7 @@ Thumbs.db
 
 # Plantage du terminal Git Bash
 *.stackdump
+# clé de signature : jamais dans le dépôt
+*.jks
+*.keystore
+signing.properties

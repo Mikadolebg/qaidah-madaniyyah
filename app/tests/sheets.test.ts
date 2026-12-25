@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { contentsList, openSheet, settingsForm } from '../src/sheets'
 import { DEFAULTS } from '../src/store'
@@ -61,8 +62,15 @@ describe('updates in settings', () => {
   const panelOf = (updates: ReturnType<typeof fake>) => updatePanel(updates as unknown as Updates, 'en')
 
   test('the section only exists in the app that can update itself', () => {
-    expect(settingsForm(DEFAULTS, actions).querySelectorAll('section')).toHaveLength(2)
-    expect(settingsForm(DEFAULTS, actions, panelOf(fake({ step: 'idle' }))).querySelectorAll('section')).toHaveLength(3)
+    expect(settingsForm(DEFAULTS, actions).querySelectorAll('section')).toHaveLength(3)
+    expect(settingsForm(DEFAULTS, actions, panelOf(fake({ step: 'idle' }))).querySelectorAll('section')).toHaveLength(4)
+  })
+
+  test('always says what happens to personal data, as Google Play requires', () => {
+    const link = settingsForm(DEFAULTS, actions).querySelector<HTMLAnchorElement>('.privacy a')
+    expect(link?.textContent).toBe('Privacy policy')
+    expect(link?.href).toMatch(/\/PRIVACY\.md$/)
+    expect(existsSync('../PRIVACY.md')).toBe(true)
   })
 
   test('the button always offers the next step', () => {

@@ -5,13 +5,16 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'no
 import { join, resolve } from 'node:path'
 import { checkUpdate } from './checkupdate.mjs'
 import { describePieces } from './pieces.mjs'
+import { checkPlayBundle } from './playbundle.mjs'
 import { PROBLEMS } from './problems.mjs'
 
 const REPO = 'Mikadolebg/qaidah-madaniyyah'
 const APK_NAME = 'qaidah-madaniyyah.apk'
 const app = resolve(import.meta.dirname, '..')
 const out = join(app, 'release')
+const bundle = join(app, 'android/app/build/outputs/bundle/playRelease/app-play-release.aab')
 const publish = process.argv.includes('--publish')
+const play = publish || process.argv.includes('--play')
 
 const run = (command, cwd = app) => execSync(command, { cwd, stdio: 'inherit' })
 const start = (command) => new Promise((done, fail) => {
@@ -35,11 +38,13 @@ if (publish) {
   if (read('git', 'tag', '--list', tag)) stop(`Version ${version} is already published: change the number in package.json.`)
 }
 
-await Promise.all([start('npm test'), start('npm run build')]).catch((error) => stop(error.message))
+// both are waited for: stopping at the first failure would leave the other one running
+const failed = (await Promise.allSettled([start('npm test'), start('npm run build')])).find(({ status }) => status === 'rejected')
+if (failed) stop(failed.reason.message)
 run('npx cap sync android')
 // packaging again from scratch is enough: otherwise the file keeps gaps and grows. A published version starts from nothing, to be safe.
 const steps = publish ? 'clean testGithubReleaseUnitTest assembleGithubRelease' : 'testGithubReleaseUnitTest :app:packageGithubRelease --rerun assembleGithubRelease'
-run(`${process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew'} ${steps}`, join(app, 'android'))
+run(`${process.platform === 'win32' ? '.\\gradlew.bat' : './gradlew'} ${steps}${play ? ' bundlePlayRelease' : ''}`, join(app, 'android'))
 
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out)
@@ -59,10 +64,28 @@ const notesFile = join(out, 'notes.md')
 writeFileSync(notesFile, notes.slice(notes.indexOf('\n')).trim())
 console.log(`\n${apk}\n${readFileSync(manifest, 'utf8')}`)
 
+if (play) {
+  try {
+    checkPlayBundle(readFileSync(bundle), content, version)
+  } catch (error) {
+    stop(`The Google Play file is not usable, so nothing was published.\n${error.message}`)
+  }
+}
+
 await checkUpdate(app, out).catch((error) => stop(`Updating from the published version could not be verified, so nothing was published.\n${error.message}`))
 
 if (publish) {
   // files are uploaded first; the release only shows up once complete
   read('gh', 'release', 'create', tag, apk, pieces, ...counters, manifest, '--repo', REPO, '--target', read('git', 'rev-parse', 'HEAD'), '--title', `Qaidah Madaniyyah ${version}`, '--notes-file', notesFile, '--latest')
   console.log(`Published: https://github.com/${REPO}/releases/tag/${tag}`)
+}
+
+if (play) {
+  // last, so that this folder only ever holds a file that passed every check
+  const folder = join(app, 'play')
+  const target = join(folder, `qaidah-madaniyyah-${version}${publish ? '' : '-test'}.aab`)
+  if (publish) rmSync(folder, { recursive: true, force: true })
+  mkdirSync(folder, { recursive: true })
+  copyFileSync(bundle, target)
+  console.log(`${publish ? 'For Google Play' : 'Google Play file, only to try it'}: ${target}`)
 }

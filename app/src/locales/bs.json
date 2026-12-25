@@ -58,6 +58,9 @@
   "later": "Kasnije",
   "allowInstall": "Dozvoli ovoj aplikaciji da instalira svoja ažuriranja pa pokušaj ponovo.",
   "updateError": "Ažuriranje nije uspjelo. Provjeri vezu i slobodan prostor pa pokušaj ponovo.",
+  "privacy": "Privatnost",
+  "privacyText": "Ova aplikacija ne prikuplja ništa o tebi. Tvoje postavke i napredak nikada se ne šalju nama.",
+  "privacyLink": "Politika privatnosti (na engleskom)",
   "chapters": [
     "Harfovi (arapska slova)",
     "Harfovi s hareketima i sukunom",

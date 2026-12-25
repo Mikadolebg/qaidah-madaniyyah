@@ -58,6 +58,9 @@
   "later": "Plus tard",
   "allowInstall": "Autorise cette application à installer ses mises à jour, puis réessaie.",
   "updateError": "La mise à jour n’a pas marché. Vérifie ta connexion et l’espace libre, puis réessaie.",
+  "privacy": "Confidentialité",
+  "privacyText": "Cette application ne collecte rien sur toi. Tes réglages et ta progression ne nous sont jamais envoyés.",
+  "privacyLink": "Politique de confidentialité (en anglais)",
   "chapters": [
     "Les lettres de l’alphabet",
     "Les lettres avec les voyelles et la Soukoûn",

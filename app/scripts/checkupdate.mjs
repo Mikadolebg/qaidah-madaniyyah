@@ -1,30 +1,35 @@
 // Before publishing: updates the published APK to the new one, with the code of the updater.
 import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { bytesToDownload } from './pieces.mjs'
-import { github, RELEASES } from './problems.mjs'
 
+// the same addresses as in the app; GitHub's API would refuse after 60 requests in an hour
+const LATEST = 'https://github.com/Mikadolebg/qaidah-madaniyyah/releases/latest/download'
 const APK_NAME = 'qaidah-madaniyyah.apk'
 const MB = 1_000_000
 
-const digest = (path) => `sha256:${createHash('sha256').update(readFileSync(path)).digest('hex')}`
+const digest = (path) => createHash('sha256').update(readFileSync(path)).digest('hex')
+
+async function download(name) {
+  const response = await fetch(`${LATEST}/${name}`)
+  if (!response.ok) throw new Error(`GitHub answered ${response.status} for ${name}`)
+  return response
+}
 
 /** The APK people have now, kept between two runs. */
 async function publishedApk(app) {
-  const { tag_name: version, assets } = await github(`${RELEASES}/latest`)
-  const asset = assets.find(({ name }) => name === APK_NAME)
-  if (!asset) throw new Error(`${version} has no APK on GitHub`)
+  const { version, sha256 } = await (await download('latest.json')).json()
   const folder = join(app, 'node_modules', '.cache', 'qaidah')
   const path = join(folder, `${version}.apk`)
-  if (existsSync(path) && digest(path) === asset.digest) return { version, path }
+  if (existsSync(path) && digest(path) === sha256) return { version, path }
   console.log(`Downloading ${version} from GitHub`)
-  const response = await fetch(asset.browser_download_url)
-  if (!response.ok) throw new Error(`GitHub answered ${response.status} for ${version}`)
+  const response = await download(APK_NAME)
+  rmSync(folder, { recursive: true, force: true })
   mkdirSync(folder, { recursive: true })
   writeFileSync(path, Buffer.from(await response.arrayBuffer()))
-  if (digest(path) !== asset.digest) throw new Error(`${version} was not downloaded correctly`)
+  if (digest(path) !== sha256) throw new Error(`${version} was not downloaded correctly`)
   return { version, path }
 }
 

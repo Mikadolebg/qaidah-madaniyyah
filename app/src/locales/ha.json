@@ -58,6 +58,9 @@
   "later": "Daga baya",
   "allowInstall": "Ka ba wannan manhaja izinin shigar da sabuntawarta, sannan ka sake gwadawa.",
   "updateError": "Sabuntawa ba ta yi nasara ba. Duba haɗin intanet da sararin ajiya, sannan ka sake gwadawa.",
+  "privacy": "Sirri",
+  "privacyText": "Wannan manhaja ba ta tattara komai game da kai. Ba a taɓa aiko mana da saitunanka ko ci gabanka ba.",
+  "privacyLink": "Manufar sirri (da Turanci)",
   "chapters": [
     "Haruffan Larabci",
     "Haruffa masu wasula da sukun",

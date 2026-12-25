@@ -2,7 +2,7 @@
 // of the release, and GitHub counts the downloads. Nothing else is sent.
 import { pathToFileURL } from 'node:url'
 
-export const RELEASES = 'https://api.github.com/repos/Mikadolebg/qaidah-madaniyyah/releases'
+const RELEASES = 'https://api.github.com/repos/Mikadolebg/qaidah-madaniyyah/releases'
 
 /** Files counted, published with each version. UpdaterPlugin.java downloads them. */
 export const PROBLEMS = {
@@ -10,8 +10,9 @@ export const PROBLEMS = {
   'problem-install.txt': 'Android refused to install this version.',
 }
 
-export async function github(url) {
+async function github(url) {
   const response = await fetch(url, { headers: { accept: 'application/vnd.github+json' } })
+  if (response.status === 403) throw new Error('GitHub only answers 60 of these requests an hour: try again later.')
   if (!response.ok) throw new Error(`GitHub answered ${response.status} for ${url}`)
   return response.json()
 }

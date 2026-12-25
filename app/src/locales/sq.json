@@ -58,6 +58,9 @@
   "later": "Më vonë",
   "allowInstall": "Lejo këtë aplikacion të instalojë përditësimet e veta dhe provo përsëri.",
   "updateError": "Përditësimi nuk u krye. Kontrollo lidhjen dhe hapësirën e lirë dhe provo përsëri.",
+  "privacy": "Privatësia",
+  "privacyText": "Ky aplikacion nuk mbledh asgjë për ty. Cilësimet dhe përparimi yt nuk na dërgohen kurrë.",
+  "privacyLink": "Politika e privatësisë (në anglisht)",
   "chapters": [
     "Shkronjat e alfabetit",
     "Shkronjat me zanore dhe sukun",

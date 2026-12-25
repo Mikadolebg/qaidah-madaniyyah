@@ -15,7 +15,7 @@ const ENTRY_SIGNATURE = 0x02014b50
 const ENTRY_BYTES = 46
 const LOCAL_BYTES = 30
 
-/** Where the content of each packed file starts and ends, in file order. */
+/** Name, checksum and place of each packed file, in file order. */
 export function packedFiles(apk) {
   const end = apk.length - END_BYTES
   if (end < 0 || apk.readUInt32LE(end) !== END_SIGNATURE) throw new Error('Not an APK, or one that ends with a comment')
@@ -25,7 +25,13 @@ export function packedFiles(apk) {
     if (apk.readUInt32LE(at) !== ENTRY_SIGNATURE) throw new Error('Unreadable list of files')
     const local = apk.readUInt32LE(at + 42)
     const start = local + LOCAL_BYTES + apk.readUInt16LE(local + 26) + apk.readUInt16LE(local + 28)
-    files.push({ start, end: start + apk.readUInt32LE(at + 20) })
+    files.push({
+      name: apk.toString('utf8', at + ENTRY_BYTES, at + ENTRY_BYTES + apk.readUInt16LE(at + 28)),
+      crc: apk.readUInt32LE(at + 16),
+      compressed: apk.readUInt16LE(at + 10) !== 0,
+      start,
+      end: start + apk.readUInt32LE(at + 20),
+    })
     at += ENTRY_BYTES + apk.readUInt16LE(at + 28) + apk.readUInt16LE(at + 30) + apk.readUInt16LE(at + 32)
   }
   return files.filter((file) => file.end > file.start).sort((a, b) => a.start - b.start)

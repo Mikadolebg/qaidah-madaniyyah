@@ -58,6 +58,9 @@
   "later": "Mais tarde",
   "allowInstall": "Permite que esta aplicação instale as suas atualizações e tenta de novo.",
   "updateError": "A atualização não funcionou. Verifica a ligação e o espaço livre e tenta de novo.",
+  "privacy": "Privacidade",
+  "privacyText": "Esta aplicação não recolhe nada sobre ti. As tuas definições e o teu progresso nunca nos são enviados.",
+  "privacyLink": "Política de privacidade (em inglês)",
   "chapters": [
     "As letras do alfabeto",
     "As letras com vogais e sukun",

@@ -122,6 +122,8 @@ export interface SettingsActions {
   choosePageLang(): void
 }
 
+const PRIVACY_POLICY = 'https://github.com/Mikadolebg/qaidah-madaniyyah/blob/main/PRIVACY.md'
+
 /** updates: only given by the Android app distributed on GitHub. */
 export function settingsForm(settings: Settings, { change, chooseAppLang, choosePageLang }: SettingsActions, updates?: HTMLElement): HTMLElement {
   const t = textOf(settings.ui)
@@ -151,5 +153,8 @@ export function settingsForm(settings: Settings, { change, chooseAppLang, choose
       toggle(t.autoTurn, '', settings.autoTurn, (autoTurn) => change({ autoTurn })),
     ),
     ...(updates ? [section(t.updates, toggle(t.autoUpdate, t.autoUpdateHelp, settings.autoUpdate, (autoUpdate) => change({ autoUpdate })), updates)] : []),
+    section(t.privacy,
+      h('p', { class: 'privacy' }, t.privacyText, ' ', h('a', { href: PRIVACY_POLICY, target: '_blank', rel: 'noopener' }, t.privacyLink)),
+    ),
   )
 }

@@ -58,6 +58,9 @@
   "later": "Später",
   "allowInstall": "Erlaube dieser App, ihre Updates zu installieren, und versuche es erneut.",
   "updateError": "Das Update hat nicht geklappt. Prüfe die Verbindung und den freien Speicher und versuche es erneut.",
+  "privacy": "Datenschutz",
+  "privacyText": "Diese App sammelt nichts über dich. Deine Einstellungen und dein Fortschritt werden nie an uns gesendet.",
+  "privacyLink": "Datenschutzerklärung (auf Englisch)",
   "chapters": [
     "Die Buchstaben des Alphabets",
     "Buchstaben mit Vokalzeichen und Sukun",

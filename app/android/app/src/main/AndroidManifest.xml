@@ -24,6 +24,9 @@
 
         </activity>
 
+        <!-- without this, Android's web view may send usage statistics to Google -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

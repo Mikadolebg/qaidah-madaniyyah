@@ -58,6 +58,9 @@
   "later": "Sonra",
   "allowInstall": "Bu tətbiqə yeniləmələrini quraşdırmağa icazə ver və yenidən cəhd et.",
   "updateError": "Yeniləmə alınmadı. Bağlantını və boş yeri yoxla və yenidən cəhd et.",
+  "privacy": "Məxfilik",
+  "privacyText": "Bu tətbiq sənin haqqında heç nə toplamır. Ayarların və nəticələrin bizə heç vaxt göndərilmir.",
+  "privacyLink": "Məxfilik siyasəti (ingilis dilində)",
   "chapters": [
     "Əlifba hərfləri",
     "Hərəkəli və sükunlu hərflər",

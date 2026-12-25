@@ -31,7 +31,7 @@ Open the downloaded file on your phone. Android asks for permission the first ti
 
 When it starts, it asks GitHub whether there is a newer version and downloads it over Wi-Fi. It never installs one until you say so, and you can turn the check off in the settings.
 
-The app has no account, no ads and no tracking. If an update goes wrong, it downloads a tiny file from GitHub so that the download counter there goes up by one. That tells us there is a problem to fix, but not whose phone it was.
+The app has no account, no ads and no tracking. If an update goes wrong, it downloads a tiny file from GitHub so that the download counter there goes up by one. That tells us there is a problem to fix, but not whose phone it was. The [privacy policy](PRIVACY.md) has the details.
 
 ## Found a mistake?
 

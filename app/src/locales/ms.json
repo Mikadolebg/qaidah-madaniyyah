@@ -58,6 +58,9 @@
   "later": "Kemudian",
   "allowInstall": "Benarkan aplikasi ini memasang kemas kininya, kemudian cuba lagi.",
   "updateError": "Kemas kini tidak berjaya. Semak sambungan dan ruang kosong, kemudian cuba lagi.",
+  "privacy": "Privasi",
+  "privacyText": "Aplikasi ini tidak mengumpul apa-apa tentang anda. Tetapan dan kemajuan anda tidak pernah dihantar kepada kami.",
+  "privacyLink": "Dasar privasi (dalam bahasa Inggeris)",
   "chapters": [
     "Huruf hijaiyah",
     "Huruf berbaris dan bertanda sukun",

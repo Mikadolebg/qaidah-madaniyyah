@@ -58,6 +58,9 @@
   "later": "Più tardi",
   "allowInstall": "Consenti a questa app di installare i suoi aggiornamenti e riprova.",
   "updateError": "L’aggiornamento non è riuscito. Controlla la connessione e lo spazio libero e riprova.",
+  "privacy": "Privacy",
+  "privacyText": "Questa app non raccoglie nulla su di te. Le tue impostazioni e i tuoi progressi non ci vengono mai inviati.",
+  "privacyLink": "Informativa sulla privacy (in inglese)",
   "chapters": [
     "Le lettere dell’alfabeto",
     "Le lettere con vocali e sukun",

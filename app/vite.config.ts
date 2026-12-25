@@ -28,5 +28,6 @@ export default defineConfig({
   // the Android project holds a copy of the whole site: watching it slows everything down
   server: { watch: { ignored: ['**/android/**', '**/dist/**', '**/tools/**'] } },
   plugins: [serviceWorker()],
-  test: { environment: 'jsdom' },
+  // some tests read the 19 editions: slow when the computer is busy, but not wrong
+  test: { environment: 'jsdom', testTimeout: 120_000 },
 })

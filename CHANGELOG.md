@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- The settings now say what the app does with your data (it collects none) and link to the privacy policy.
+
 ## 1.0.1
 
 - Updates are much smaller. The app keeps what it already has and downloads only what changed, often a few megabytes. This starts with the update after this one: going from 1.0.0 to 1.0.1 still downloads everything.

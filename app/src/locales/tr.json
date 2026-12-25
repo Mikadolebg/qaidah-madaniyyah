@@ -58,6 +58,9 @@
   "later": "Daha sonra",
   "allowInstall": "Bu uygulamanın güncellemelerini yüklemesine izin ver, sonra tekrar dene.",
   "updateError": "Güncelleme başarısız oldu. Bağlantını ve boş alanı kontrol edip tekrar dene.",
+  "privacy": "Gizlilik",
+  "privacyText": "Bu uygulama senin hakkında hiçbir bilgi toplamaz. Ayarların ve ilerlemen bize hiçbir zaman gönderilmez.",
+  "privacyLink": "Gizlilik politikası (İngilizce)",
   "chapters": [
     "Elifba harfleri",
     "Harekeli ve sükûnlu harfler",

@@ -58,6 +58,9 @@
   "later": "Later",
   "allowInstall": "Sta toe dat deze app zijn updates installeert en probeer het opnieuw.",
   "updateError": "De update is niet gelukt. Controleer je verbinding en de vrije ruimte en probeer het opnieuw.",
+  "privacy": "Privacy",
+  "privacyText": "Deze app verzamelt niets over jou. Je instellingen en voortgang worden nooit naar ons gestuurd.",
+  "privacyLink": "Privacybeleid (in het Engels)",
   "chapters": [
     "De letters van het alfabet",
     "Letters met klinkertekens en sukun",

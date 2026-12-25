@@ -58,6 +58,9 @@
   "later": "Nanti",
   "allowInstall": "Izinkan aplikasi ini memasang pembaruannya, lalu coba lagi.",
   "updateError": "Pembaruan gagal. Periksa koneksi dan ruang kosong, lalu coba lagi.",
+  "privacy": "Privasi",
+  "privacyText": "Aplikasi ini tidak mengumpulkan apa pun tentang Anda. Pengaturan dan kemajuan Anda tidak pernah dikirim kepada kami.",
+  "privacyLink": "Kebijakan privasi (dalam bahasa Inggris)",
   "chapters": [
     "Huruf hijaiyah",
     "Huruf berharakat dan bersukun",

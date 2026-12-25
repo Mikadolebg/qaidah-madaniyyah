@@ -31,7 +31,7 @@ After a change to `scripts/pieces.mjs`, run `UPDATE_PIECES=1 npx vitest run test
 
 The signing key is not in the repository. The build looks for it in `../../qaidah-signature/`, or wherever `-PqaidahSigning=path` points. If the key is lost, installed apps can no longer be updated.
 
-There are two Android builds. `github` contains the updater. `play` doesn't, because Google Play forbids apps from updating themselves any other way. For Google Play, run `gradlew bundlePlayRelease`.
+There are two Android builds. `github` contains the updater. `play` doesn't, because Google Play forbids apps from updating themselves any other way. Each published version also gives a file for Google Play, in `play/`. [docs/google-play](../docs/google-play/README.md) explains what to do with it.
 
 ## Adding a menu language
 

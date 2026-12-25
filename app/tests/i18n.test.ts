@@ -30,7 +30,7 @@ describe('app languages', () => {
       expect(value).not.toMatch(/[|;]|�/)
       if (SCRIPTS[code]) expect(value, value).toMatch(SCRIPTS[code])
     }
-    if (code !== 'en') for (const key of ['repeatHelp', 'soundError', 'bookError', 'noSound', 'quizStart'] as const) expect(text[key]).not.toBe(english[key])
+    if (code !== 'en') for (const key of ['repeatHelp', 'soundError', 'bookError', 'noSound', 'quizStart', 'privacyText'] as const) expect(text[key]).not.toBe(english[key])
   })
 
   test('written right to left only where it should be', () => {

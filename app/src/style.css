@@ -143,6 +143,8 @@ legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 0.92rem; }
 .toggle input:checked { background: var(--green-deep); }
 .toggle input:checked::after { inset-inline-start: 25px; }
 
+.privacy { font-size: 0.92rem; line-height: 1.5; }
+.privacy a { display: inline-block; padding: 10px 0; color: var(--green-deep); font-weight: 600; }
 .updates { display: grid; gap: 10px; justify-items: start; }
 .updates p { font-size: 0.92rem; line-height: 1.5; }
 .updates .told { color: var(--soft); }

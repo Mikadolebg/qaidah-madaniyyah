@@ -58,6 +58,9 @@
   "later": "Keyinroq",
   "allowInstall": "Bu ilovaga yangilanishlarini o‘rnatishga ruxsat bering va qayta urinib ko‘ring.",
   "updateError": "Yangilanish amalga oshmadi. Ulanish va bo‘sh joyni tekshirib, qayta urinib ko‘ring.",
+  "privacy": "Maxfiylik",
+  "privacyText": "Bu ilova siz haqingizda hech narsa to‘plamaydi. Sozlamalaringiz va natijalaringiz bizga hech qachon yuborilmaydi.",
+  "privacyLink": "Maxfiylik siyosati (ingliz tilida)",
   "chapters": [
     "Alifbo harflari",
     "Harakatli va sukunli harflar",

@@ -58,6 +58,9 @@
   "later": "Later",
   "allowInstall": "Allow this app to install its updates, then try again.",
   "updateError": "The update did not work. Check your connection and free space, then try again.",
+  "privacy": "Privacy",
+  "privacyText": "This app collects nothing about you. Your settings and progress are never sent to us.",
+  "privacyLink": "Privacy policy",
   "chapters": [
     "The Alphabet",
     "Letters with Ḥarakāt and Sukūn",

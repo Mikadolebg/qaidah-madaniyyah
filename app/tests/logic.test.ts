@@ -57,7 +57,14 @@ describe('playing order', () => {
 
   test('gives the student more time when the reading is slow', () => {
     const clip = { unit: 0, step: 0, steps: 1, start: 0, end: 1, order: 0 }
-    expect(echoPause(clip, 0.6)).toBeGreaterThan(echoPause(clip, 1))
+    expect(echoPause(clip, 0.6, 1)).toBeGreaterThan(echoPause(clip, 1, 1))
+  })
+
+  test('the time to repeat follows the chosen silences, but never gets shorter than the reading', () => {
+    const clip = { unit: 0, step: 0, steps: 1, start: 0, end: 1, order: 0 }
+    expect(echoPause(clip, 1, 2)).toBe(2 * echoPause(clip, 1, 1))
+    expect(echoPause(clip, 1, 0)).toBe(1000)
+    expect(echoPause(clip, 0.5, 0)).toBe(2000)
   })
 })
 
@@ -124,6 +131,11 @@ describe('saved data', () => {
 
   test('brings old speeds to the nearest 0.25 step', () => {
     expect([0.6, 0.8, 1.25, 3, 0.1, 9].map((rate) => readSettings(JSON.stringify({ rate })).rate)).toEqual([0.5, 0.75, 1.25, 3, 1, 1])
+  })
+
+  test('silences go from none to three times longer, and stay as recorded otherwise', () => {
+    expect([0, 0.5, 0.6, 3, -1, 4, '0', null].map((silence) => readSettings(JSON.stringify({ silence })).silence)).toEqual([0, 0.5, 0.5, 3, 1, 1, 1, 1])
+    expect(readSettings('{"rate":2}').silence).toBe(1)
   })
 
   test('keeps the best star count without changing the old state', () => {

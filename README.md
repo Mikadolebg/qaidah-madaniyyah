@@ -19,7 +19,7 @@ You don't need to know any Arabic. The book starts with the 28 letters, adds the
 3. Turn on **Repeat after**. The app then pauses after each sound so you can say it yourself.
 4. When the page feels easy, tap **Quiz**. You hear a sound and tap the box that matches.
 
-If the reading goes too fast, slow it down in the settings, or have each box read several times.
+If the reading goes too fast, slow it down in the settings, or have each box read several times. You can also shorten the pauses between sounds, or make them longer, without changing the voice.
 
 ## Languages
 

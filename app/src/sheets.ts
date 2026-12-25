@@ -1,10 +1,11 @@
 import { h, icon, type IconName } from './dom'
 import { findLangs, langName, shownLang, textDirection, textOf, translatedName, type AnyLang, type AppLang } from './i18n'
 import { stepper } from './stepper'
-import { MAX_TIMES, RATE, readingDirection, type Progress, type Settings } from './store'
+import { MAX_TIMES, RATE, readingDirection, SILENCE, type Progress, type Settings } from './store'
 import type { Book, Direction } from './types'
 
 const RATE_SHORTCUTS = [0.5, 1, 2] as const
+const SILENCE_SHORTCUTS = [0, 0.5, 1] as const
 
 /** side of the screen where a panel opens: the side of its button, following the app language */
 export type Side = 'start' | 'end'
@@ -128,7 +129,8 @@ const PRIVACY_POLICY = 'https://github.com/Mikadolebg/qaidah-madaniyyah/blob/mai
 export function settingsForm(settings: Settings, { change, chooseAppLang, choosePageLang }: SettingsActions, updates?: HTMLElement): HTMLElement {
   const t = textOf(settings.ui)
   // same digits everywhere, but the decimal separator of the language
-  const rate = new Intl.NumberFormat(`${settings.ui}-u-nu-latn`)
+  const number = new Intl.NumberFormat(`${settings.ui}-u-nu-latn`)
+  const multiple = (value: number): string => `×${number.format(value)}`
   const mirrored = textDirection(settings.ui) === 'rtl'
   const langButton = (key: string, label: string, code: AnyLang, symbol: IconName, open: () => void): HTMLElement =>
     h('fieldset', {}, h('legend', {}, label),
@@ -147,7 +149,8 @@ export function settingsForm(settings: Settings, { change, chooseAppLang, choose
       choice<Direction>('direction', t.direction, directions, readingDirection(settings), (direction) => change({ direction })),
     ),
     section(t.playSection,
-      stepper({ label: t.speed, less: t.slower, more: t.faster, value: settings.rate, ...RATE, presets: RATE_SHORTCUTS, format: (value) => `×${rate.format(value)}`, change: (value) => change({ rate: value }) }),
+      stepper({ label: t.speed, less: t.slower, more: t.faster, value: settings.rate, ...RATE, presets: RATE_SHORTCUTS, format: multiple, change: (rate) => change({ rate }) }),
+      stepper({ label: t.silence, less: t.shorter, more: t.longer, value: settings.silence, ...SILENCE, presets: SILENCE_SHORTCUTS, format: multiple, change: (silence) => change({ silence }) }),
       stepper({ label: t.times, less: t.less, more: t.more, value: settings.times, min: 1, max: MAX_TIMES, step: 1, format: String, change: (times) => change({ times }) }),
       toggle(t.repeat, t.repeatHelp, settings.echo, (echo) => change({ echo })),
       toggle(t.autoTurn, '', settings.autoTurn, (autoTurn) => change({ autoTurn })),

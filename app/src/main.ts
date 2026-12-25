@@ -222,8 +222,8 @@ class App {
     }
     if (request !== this.request) return
     this.wholePage = whole
-    const { echo, rate, times } = this.settings
-    void this.player.play(clips, plain ? { echo: false, rate, times: 1 } : { echo, rate, times })
+    const { echo, rate, times, silence } = this.settings
+    void this.player.play(clips, plain ? { echo: false, rate, times: 1, silence } : { echo, rate, times, silence })
     this.drawBars()
   }
 

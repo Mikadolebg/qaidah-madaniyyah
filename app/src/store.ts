@@ -13,6 +13,8 @@ export interface Settings {
   readonly arabicTitles: boolean
   readonly rate: number
   readonly times: number
+  /** length of the pauses between sounds: 1 = as recorded */
+  readonly silence: number
   readonly echo: boolean
   readonly autoTurn: boolean
   /** GitHub Android app: look for new versions at launch */
@@ -30,6 +32,7 @@ export const LAST_PAGE = 100
 export const MAX_TIMES = 99
 /** below ×0.5 browsers cut or distort the voice */
 export const RATE = { min: 0.5, max: 3, step: 0.25 } as const
+export const SILENCE = { min: 0, max: 3, step: 0.25 } as const
 
 /** First launch: app in English, book in Arabic. */
 export const DEFAULTS: Settings = {
@@ -38,6 +41,7 @@ export const DEFAULTS: Settings = {
   arabicTitles: false,
   rate: 1,
   times: 1,
+  silence: 1,
   echo: false,
   autoTurn: false,
   autoUpdate: true,
@@ -66,6 +70,7 @@ export function readSettings(raw: string | null): Settings {
       arabicTitles: saved.arabicTitles === true,
       rate: within(saved.rate, RATE.min, RATE.max) ? snap(saved.rate, RATE.min, RATE.max, RATE.step) : DEFAULTS.rate,
       times: within(saved.times, 1, MAX_TIMES) && Number.isInteger(saved.times) ? saved.times : DEFAULTS.times,
+      silence: within(saved.silence, SILENCE.min, SILENCE.max) ? snap(saved.silence, SILENCE.min, SILENCE.max, SILENCE.step) : DEFAULTS.silence,
       echo: saved.echo === true,
       autoTurn: saved.autoTurn === true,
       autoUpdate: saved.autoUpdate !== false,

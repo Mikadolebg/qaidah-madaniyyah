@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- New setting for the pauses between sounds, from ×0 (almost none) to ×3. It works everywhere: letters, words, rows and whole pages. The voice itself doesn't change. In "Repeat after" mode, you always keep enough time to repeat.
+
 ## 1.0.2
 
 - The settings now say what the app does with your data (it collects none) and link to the privacy policy.

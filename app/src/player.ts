@@ -7,6 +7,8 @@ export interface PlayOptions {
   readonly rate: number
   /** how many times each segment is read */
   readonly times: number
+  /** length of the pauses: 1 = as recorded, 0 = almost none */
+  readonly silence: number
 }
 
 export interface PlayerEvents {
@@ -21,15 +23,22 @@ const ECHO_EXTRA_MS = 450
 
 /** Silences longer than this are skipped. */
 const MAX_NATURAL_GAP = 2.6
+/** Moving inside the recording takes a moment: not worth it for less than this. */
+const MIN_SKIP = 0.05
 
-export function echoPause(clip: Clip, rate: number): number {
-  return ((clip.end - clip.start) / rate) * 1000 * ECHO_FACTOR + ECHO_EXTRA_MS
+/** However short the pauses are, there is always time to repeat what was read. */
+export function echoPause(clip: Clip, rate: number, silence: number): number {
+  const reading = ((clip.end - clip.start) / rate) * 1000
+  return Math.max(reading, (reading * ECHO_FACTOR + ECHO_EXTRA_MS) * silence)
 }
 
 export function flowsInto(current: Clip, next: Clip): boolean {
   const gap = next.start - current.end
   return next.order === current.order + 1 && gap >= -0.2 && gap <= MAX_NATURAL_GAP
 }
+
+/** Seconds of silence between two segments: none when they nearly touch, because their margins overlap. */
+const silenceBetween = (current: Clip, next: Clip): number => Math.max(0, next.start - current.end)
 
 export class Player {
   private readonly audio = new Audio()
@@ -124,10 +133,13 @@ export class Player {
       if (options.echo) {
         this.audio.pause()
         this.events.onClip(clip, true)
-        this.timer = window.setTimeout(() => this.jump(clips, again ? index : index + 1, again ? time + 1 : 1, options, run), echoPause(clip, options.rate))
+        this.timer = window.setTimeout(() => this.jump(clips, again ? index : index + 1, again ? time + 1 : 1, options, run), echoPause(clip, options.rate, options.silence))
         return
       }
       if (!again && next && flowsInto(clip, next) && !this.audio.ended) {
+        // shorter pause: only the end of the recorded silence is played
+        const resume = next.start - silenceBetween(clip, next) * options.silence
+        if (resume - now > MIN_SKIP) this.audio.currentTime = resume
         this.waitFor(clips, index + 1, options, run)
         return
       }
@@ -137,10 +149,17 @@ export class Player {
   }
 
   private waitFor(clips: readonly Clip[], index: number, options: PlayOptions, run: number): void {
+    // longer pause: what the recording does not contain is waited for
+    const extra = ((silenceBetween(clips[index - 1], clips[index]) * (options.silence - 1)) / options.rate) * 1000
     const step = () => {
       if (run !== this.run || this.interrupted()) return
       if (this.audio.currentTime < clips[index].start && !this.audio.ended) {
         this.timer = window.setTimeout(step, POLL_MS)
+        return
+      }
+      if (extra > 0) {
+        this.audio.pause()
+        this.timer = window.setTimeout(() => this.jump(clips, index, 1, options, run), extra)
         return
       }
       this.events.onClip(clips[index], false)

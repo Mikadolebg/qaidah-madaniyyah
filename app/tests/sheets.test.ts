@@ -55,6 +55,18 @@ describe('panel sides', () => {
   })
 })
 
+describe('silences', () => {
+  test('a shortcut removes them, everywhere in the app', () => {
+    const change = vi.fn()
+    const form = settingsForm(DEFAULTS, { change, chooseAppLang: () => {}, choosePageLang: () => {} })
+    const field = [...form.querySelectorAll('fieldset')].find((item) => item.querySelector('legend')?.textContent === 'Pauses between sounds')!
+    expect(field.querySelector('input')?.value).toBe('×1')
+    ;[...field.querySelectorAll('button')].find((button) => button.textContent === '×0')!.click()
+    expect(change).toHaveBeenCalledExactlyOnceWith({ silence: 0 })
+    expect(field.querySelector('input')?.value).toBe('×0')
+  })
+})
+
 describe('updates in settings', () => {
   const actions = { change: () => {}, chooseAppLang: () => {}, choosePageLang: () => {} }
   const release = { version: '1.0.1', size: 141_000_000, sha256: 'a'.repeat(64), download: 141_000_000 }

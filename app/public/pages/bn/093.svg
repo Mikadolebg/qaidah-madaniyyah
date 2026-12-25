@@ -1,4 +1,4 @@
-<!--paths:c7ac0d78e34a-->
+<!--paths:49ca8ba85a9e-->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="481.92" height="680.4" viewBox="0 0 481.92 680.4">
 <defs>
 <clipPath id="clip_1">
@@ -10,26 +10,26 @@
 <clipPath id="clip_4">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_5_28" d="@135"/>
-<path id="font_5_22" d="@121"/>
+<path id="font_5_28" d="@120"/>
+<path id="font_5_22" d="@106"/>
 <clipPath id="clip_6">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_7_70" d="@161"/>
-<path id="font_7_154" d="@183"/>
+<path id="font_7_70" d="@139"/>
+<path id="font_7_154" d="@159"/>
 <path id="font_7_74" d="@0"/>
 <clipPath id="clip_8">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
 <path id="font_7_89" d="@1"/>
-<path id="font_7_57" d="@164"/>
+<path id="font_7_57" d="@140"/>
 <clipPath id="clip_9">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
 <path id="font_7_72" d="@7"/>
-<path id="font_7_82" d="@340"/>
+<path id="font_7_82" d="@250"/>
 <path id="font_7_3" d=""/>
-<path id="font_7_81" d="@166"/>
+<path id="font_7_81" d="@142"/>
 <path id="font_7_76" d="@9"/>
 <clipPath id="clip_10">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
@@ -38,7 +38,7 @@
 <clipPath id="clip_12">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_7_71" d="@222"/>
+<path id="font_7_71" d="@169"/>
 <clipPath id="clip_13">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
@@ -52,8 +52,8 @@
 <clipPath id="clip_16">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_7_52" d="@148"/>
-<path id="font_7_56" d="@145"/>
+<path id="font_7_52" d="@130"/>
+<path id="font_7_56" d="@127"/>
 <clipPath id="clip_17">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
@@ -63,7 +63,7 @@
 </clipPath>
 <path id="font_5_52" d="@73"/>
 <path id="font_5_89" d="@17"/>
-<path id="font_5_56" d="@114"/>
+<path id="font_5_56" d="@99"/>
 <clipPath id="clip_20">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
@@ -152,24 +152,24 @@
 <clipPath id="clip_41">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_5_212" d="@139"/>
+<path id="font_5_212" d="@123"/>
 <path id="font_5_61" d="@28"/>
 <clipPath id="clip_42">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_5_51" d="@102"/>
+<path id="font_5_51" d="@89"/>
 <clipPath id="clip_43">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
 <clipPath id="clip_44">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_5_213" d="@142"/>
+<path id="font_5_213" d="@125"/>
 <clipPath id="clip_45">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
 <path id="font_5_70" d="@44"/>
-<path id="font_5_73" d="@94"/>
+<path id="font_5_73" d="@81"/>
 <path id="font_5_79" d="@66"/>
 <clipPath id="clip_46">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
@@ -196,20 +196,20 @@
 <image id="image_3" width="1004" height="1417" xlink:href="@b2f3dd2d34c9" preserveAspectRatio="none"/>
 </g>
 </g>
-<path transform="matrix(1,0,0,-1,0,680.4)" d="@304" fill="#ffffff" fill-rule="evenodd"/>
-<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="@304"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" d="@223" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="@223"/>
 <g clip-path="url(#clip_4)">
 <use xlink:href="#font_5_28" transform="matrix(14.064,0,0,-14.064,234.82,648.9360)"/>
 <use xlink:href="#font_5_22" transform="matrix(14.064,0,0,-14.064,241.5400,648.9360)"/>
 </g>
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M127.08 573.72H423.4799V605.6399H127.08Z" fill="#ffffff" fill-rule="evenodd"/>
 <path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M127.08 573.72H423.4799V605.6399H127.08Z"/>
-<path transform="matrix(1,0,0,-1,0,680.4)" d="@417" fill="#ffffff" fill-rule="evenodd"/>
-<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="@417"/>
-<path transform="matrix(1,0,0,-1,0,680.4)" d="@418" fill="#ffffff" fill-rule="evenodd"/>
-<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="@418"/>
-<path transform="matrix(1,0,0,-1,0,680.4)" d="@419" fill="#ffffff" fill-rule="evenodd"/>
-<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="@419"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" d="M311.76 536.74C311.76 542.52 316.44 547.2 322.22 547.2H414.94C420.72 547.2 425.4 542.52 425.4 536.74V535.1C425.4 529.32 420.72 524.64 414.94 524.64H322.22C316.44 524.64 311.76 529.32 311.76 535.1Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M311.76 536.74C311.76 542.52 316.44 547.2 322.22 547.2H414.94C420.72 547.2 425.4 542.52 425.4 536.74V535.1C425.4 529.32 420.72 524.64 414.94 524.64H322.22C316.44 524.64 311.76 529.32 311.76 535.1Z"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" d="M311.76 374.86C311.76 380.64 316.44 385.32 322.22 385.32H414.94C420.72 385.32 425.4 380.64 425.4 374.86V373.22C425.4 367.44 420.72 362.76 414.94 362.76H322.22C316.44 362.76 311.76 367.44 311.76 373.22Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M311.76 374.86C311.76 380.64 316.44 385.32 322.22 385.32H414.94C420.72 385.32 425.4 380.64 425.4 374.86V373.22C425.4 367.44 420.72 362.76 414.94 362.76H322.22C316.44 362.76 311.76 367.44 311.76 373.22Z"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" d="M311.52 214.66C311.52 220.44 316.2 225.12 321.98 225.12H414.7C420.48 225.12 425.16 220.44 425.16 214.66V213.02C425.16 207.24 420.48 202.56 414.7 202.56H321.98C316.2 202.56 311.52 207.24 311.52 213.02Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M311.52 214.66C311.52 220.44 316.2 225.12 321.98 225.12H414.7C420.48 225.12 425.16 220.44 425.16 214.66V213.02C425.16 207.24 420.48 202.56 414.7 202.56H321.98C316.2 202.56 311.52 207.24 311.52 213.02Z"/>
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M134.52 574.44H395.88V605.64H134.52Z" fill="#ffffff" fill-rule="evenodd"/>
 <path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M134.52 574.44H395.88V605.64H134.52Z"/>
 <g clip-path="url(#clip_6)">

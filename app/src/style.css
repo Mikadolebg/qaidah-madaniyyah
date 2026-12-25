@@ -31,14 +31,28 @@ button:disabled { opacity: 0.32; cursor: default; }
 .top span { font-size: 0.75rem; color: var(--soft); }
 
 /* The page always keeps the exact proportions of the book: 481.89 × 680.315 points. */
-.stage { container-type: size; display: grid; place-items: center; min-height: 0; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
-.page { position: relative; width: min(100cqw, 100cqh * 481.89 / 680.315); aspect-ratio: 481.89 / 680.315; background: #fff; box-shadow: 0 1px 3px #1f3b2526, 0 10px 34px #1f3b2521; }
-.page > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-.spot { position: absolute; mix-blend-mode: multiply; border-radius: 4px; transition: background-color 0.12s; }
+/* clip: the neighbours, off screen, must not make the page wider */
+.stage { container-type: size; position: relative; overflow: clip visible; min-height: 0; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+/* a row of pages, see pager.ts */
+.track, .slot { position: absolute; inset: 0; }
+.track { will-change: transform; transition: transform 0.28s cubic-bezier(0.25, 0.8, 0.35, 1); }
+.track.held { transition: none; }
+.slot { left: calc(var(--at) * (100% + 24px)); width: 100%; display: grid; place-items: center; }
+.page { position: relative; isolation: isolate; transition: opacity 0.18s; width: min(100cqw, 100cqh * 481.89 / 680.315); aspect-ratio: 481.89 / 680.315; background: #fff; box-shadow: 0 1px 3px #1f3b2526, 0 10px 34px #1f3b2521; }
+.page > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; transition: opacity 0.18s; }
+.page.waiting { opacity: 0; pointer-events: none; }
+/* not loaded yet: a blank sheet, then a ring if it takes long */
+.page.loading > * { opacity: 0; }
+.loading::after { content: ''; position: absolute; inset: 0; width: 34px; height: 34px; margin: auto; border-radius: 50%; border: 3px solid var(--paper); border-top-color: var(--green); opacity: 0; animation: ring 0.9s linear infinite, late 0.3s 0.6s forwards; }
+@keyframes ring { to { rotate: 1turn; } }
+@keyframes late { to { opacity: 1; } }
+.spot { position: absolute; mix-blend-mode: multiply; border-radius: 4px; transition: background-color 0.12s, scale 0.16s ease-out; -webkit-touch-callout: none; }
 .spot.head, .spot.title, .spot.label { border-radius: 8px; }
 @media (hover: hover) { .spot:hover { background: #3a9b461f; } }
 .spot.on { background: #ffe79a; }
 .spot.on.echo { background: #f9cfe6; }
+/* long press: the box grows with its piece of the page, see swell() */
+.spot.held { z-index: 2; mix-blend-mode: normal; background-color: #fff; box-shadow: 0 0 0 2px var(--green), 0 8px 22px #1f3b2559; }
 .letters { position: absolute; pointer-events: none; border-bottom: 3px solid var(--pink); transform: translateY(-9%); }
 .part, .row { position: absolute; color: var(--green); display: grid; place-items: center; }
 .part { width: 7.6%; aspect-ratio: 1; min-width: 26px; transform: translateY(-50%); background: #fff; border: 1.5px solid currentColor; border-radius: 50%; }
@@ -52,8 +66,6 @@ button:disabled { opacity: 0.32; cursor: default; }
 .spot.wrong { animation: wrong 0.45s; }
 @keyframes right { 20%, 70% { background: #8fdc97; } }
 @keyframes wrong { 0%, 100% { translate: 0; } 20%, 60% { translate: -5px; background: #f6b6b0; } 40%, 80% { translate: 5px; background: #f6b6b0; } }
-.from-left { animation: from-left 0.24s ease-out; }
-.from-right { animation: from-right 0.24s ease-out; }
 @keyframes from-left { from { transform: translateX(-28%); opacity: 0; } }
 @keyframes from-right { from { transform: translateX(28%); opacity: 0; } }
 

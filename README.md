@@ -15,7 +15,7 @@ You don't need to know any Arabic. The book starts with the 28 letters, adds the
 ## Your first lesson
 
 1. Tap the menu at the top left, choose chapter 1, *The Alphabet*, then turn to page 15 with the arrows at the bottom.
-2. Tap a letter to hear it. The green arrow beside a row plays the row, and the big button plays the whole page.
+2. Tap a letter to hear it. The green arrow beside a row plays the row, and the big button plays the whole page. Hold a letter to listen from there to the end of the page.
 3. Turn on **Repeat after**. The app then pauses after each sound so you can say it yourself.
 4. When the page feels easy, tap **Quiz**. You hear a sound and tap the box that matches.
 

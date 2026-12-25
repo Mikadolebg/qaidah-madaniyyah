@@ -1,4 +1,4 @@
-<!--paths:ddc650b88cea-->
+<!--paths:7f5219ac8460-->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="481.89" height="680.315" viewBox="0 0 481.89 680.315">
 <defs>
 <clipPath id="clip_1">
@@ -10,8 +10,8 @@
 <clipPath id="clip_4">
 <path transform="matrix(1,0,0,-1,0,680.315)" d="M0 0H481.89V680.315H0Z"/>
 </clipPath>
-<path id="font_5_16" d="@247"/>
-<path id="font_5_17" d="@248"/>
+<path id="font_5_16" d="@213"/>
+<path id="font_5_17" d="@214"/>
 <clipPath id="clip_6">
 <path transform="matrix(1,0,0,-1,0,680.315)" d="M0 0H481.89V680.315H0Z"/>
 </clipPath>
@@ -27,7 +27,7 @@
 <path id="font_10_744" d=""/>
 <path id="font_10_690" d="@79"/>
 <path id="font_11_1" d="M.3554-.0888V-.0532H0V-.0888H.3554Z"/>
-<path id="font_12_1" d="@327"/>
+<path id="font_12_1" d="@270"/>
 </defs>
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M-240.96-340.199H240.959V340.1999H-240.96Z" fill="#ffffff"/>
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M-240.96-340.199H240.92V340.1750H-240.96Z" fill="#ffffff"/>
@@ -47,26 +47,26 @@
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M-78.95-316.754H41.7800V-297.72H-78.95Z" fill="#ffffff"/>
 <path transform="matrix(.9999,0,0,.9998,161.9998,42.4748)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M0 0H120.73V-19.034H0Z"/>
 <g clip-path="url(#clip_6)">
-<path transform="matrix(.9999,0,0,.9998,271.6882,32.9226)" d="@534" fill="#231f20"/>
-<path transform="matrix(.9999,0,0,.9998,248.6298,34.6611)" d="@527" fill="#231f20"/>
-<path transform="matrix(.9999,0,0,.9998,228.8843,37.1058)" d="@528" fill="#231f20"/>
-<path transform="matrix(.9999,0,0,.9998,222.5942,32.9226)" d="@535" fill="#231f20"/>
-<path transform="matrix(.9999,0,0,.9998,196.4624,34.2701)" d="@530" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,271.6882,32.9226)" d="@360" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,248.6298,34.6611)" d="@355" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,228.8843,37.1058)" d="@356" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,222.5942,32.9226)" d="@361" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,196.4624,34.2701)" d="@358" fill="#231f20"/>
 </g>
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M105.76-317.574H179.4150V-298.54H105.76Z" fill="#ffffff"/>
 <path transform="matrix(.9999,0,0,.9998,346.6982,41.6549)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M0 0H73.655V-19.034H0Z"/>
 <g clip-path="url(#clip_7)">
-<path transform="matrix(.9999,0,0,.9998,400.5100,37.6558)" d="@536" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,400.5100,37.6558)" d="@362" fill="#231f20"/>
 </g>
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M-82.89-267.8H79.7299V-232.5989H-82.89Z" fill="#ffffff"/>
 <path transform="matrix(.9999,0,0,.9998,158.0600,107.5867)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M0 0H162.62V-35.2H0Z"/>
 <g clip-path="url(#clip_8)">
-<path transform="matrix(.9999,0,0,.9998,276.1682,88.6344)" d="@537" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,276.1682,88.6344)" d="@363" fill="#231f20"/>
 </g>
 <g clip-path="url(#clip_9)">
 <use xlink:href="#font_10_744" transform="matrix(14.0391,0,0,-14.0382,229.9558,93.1585)" fill="#231f20"/>
 <use xlink:href="#font_10_690" transform="matrix(14.0391,0,0,-14.0382,232.2441,93.1585)" fill="#231f20"/>
-<path transform="matrix(.9999,0,0,.9998,227.6911,89.2718)" d="@538" fill="#d5178e"/>
+<path transform="matrix(.9999,0,0,.9998,227.6911,89.2718)" d="@364" fill="#d5178e"/>
 <use xlink:href="#font_11_1" transform="matrix(34.9364,0,0,-21.4692,188.8969,91.2529)" fill="#030404"/>
 <use xlink:href="#font_12_1" transform="matrix(28.4282,0,0,-28.4264,192.3067,104.1142)" fill="#d5178e"/>
 </g>

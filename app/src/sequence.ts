@@ -52,6 +52,17 @@ export function answerClip(page: Page, unit: number, lang: Lang): Clip | undefin
 
 export const pageUnits = (page: Page): readonly number[] => page.u.map((_, i) => i)
 
+/** From one unit to the end of the page. */
+export const unitsFrom = (page: Page, index: number): readonly number[] => pageUnits(page).slice(index)
+
+/** Nothing but titles before this unit: from here to the end, the whole page is heard. */
+export const opensPage = (page: Page, index: number): boolean =>
+  page.u.slice(0, index).every((unit) => !unit.a.length || unit.k === 'head' || unit.k === 'title' || unit.k === 'label')
+
+/** Next page with a recording: a few pages have none, and reading goes on after them. */
+export const nextAudible = (pages: readonly Page[], number: number): number | undefined =>
+  pages.find((page) => page.n > number && page.sound)?.n
+
 export const moduleUnits = (page: Page, group: number): readonly number[] =>
   pageUnits(page).filter((i) => page.u[i].g === group)
 

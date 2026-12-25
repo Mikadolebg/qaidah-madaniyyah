@@ -1,4 +1,4 @@
-<!--paths:635916531e27-->
+<!--paths:441916603caa-->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="481.92" height="680.4" viewBox="0 0 481.92 680.4">
 <defs>
 <clipPath id="clip_1">
@@ -61,10 +61,10 @@
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M0 .0249H481.88V680.4049H0Z" fill="#ffffff" fill-rule="evenodd"/>
 </g>
 <g clip-path="url(#clip_2)">
-<path transform="matrix(1,0,0,-1,0,680.4)" d="@18" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" d="M126.42 114.88C126.42 123.89 133.72 131.19 142.73 131.19H414.85C423.86 131.19 431.16 123.89 431.16 114.88V49.615C431.16 40.605 423.86 33.3 414.85 33.3H142.73C133.72 33.3 126.42 40.605 126.42 49.615Z" fill="#ffffff" fill-rule="evenodd"/>
 </g>
 <g clip-path="url(#clip_3)">
-<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="@18"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M126.42 114.88C126.42 123.89 133.72 131.19 142.73 131.19H414.85C423.86 131.19 431.16 123.89 431.16 114.88V49.615C431.16 40.605 423.86 33.3 414.85 33.3H142.73C133.72 33.3 126.42 40.605 126.42 49.615Z"/>
 </g>
 <g clip-path="url(#clip_4)">
 <use xlink:href="#font_5_55" transform="matrix(20.04,0,0,-20.04,167.14,574.63)"/>

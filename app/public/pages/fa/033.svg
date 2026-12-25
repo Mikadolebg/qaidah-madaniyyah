@@ -1,4 +1,4 @@
-<!--paths:ddc650b88cea-->
+<!--paths:7f5219ac8460-->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="481.89" height="680.315" viewBox="0 0 481.89 680.315">
 <defs>
 <clipPath id="clip_1">
@@ -10,7 +10,7 @@
 <clipPath id="clip_4">
 <path transform="matrix(1,0,0,-1,0,680.315)" d="M0 0H481.89V680.315H0Z"/>
 </clipPath>
-<path id="font_5_17" d="@248"/>
+<path id="font_5_17" d="@214"/>
 <clipPath id="clip_6">
 <path transform="matrix(1,0,0,-1,0,680.315)" d="M0 0H481.89V680.315H0Z"/>
 </clipPath>
@@ -24,7 +24,7 @@
 <path transform="matrix(1,0,0,-1,0,680.315)" d="M0 0H481.89V680.315H0Z"/>
 </clipPath>
 <path id="font_10_1" d="M.3554-.0888V-.0532H0V-.0888H.3554Z"/>
-<path id="font_11_3" d="@552"/>
+<path id="font_11_3" d="@375"/>
 </defs>
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M-240.96-340.199H240.959V340.1999H-240.96Z" fill="#ffffff"/>
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M-240.96-340.199H240.92V340.1750H-240.96Z" fill="#ffffff"/>
@@ -46,22 +46,22 @@
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M-51.44-267.8H52.84V-232.5989H-51.44Z" fill="#ffffff"/>
 <path transform="matrix(.9999,0,0,.9998,189.5081,107.5867)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M0 0H104.28V-35.2H0Z"/>
 <g clip-path="url(#clip_6)">
-<path transform="matrix(.9999,0,0,.9998,285.5454,92.7041)" d="@547" fill="#231f20"/>
-<path transform="matrix(.9999,0,0,.9998,242.4618,89.1947)" d="@554" fill="#d5178e"/>
+<path transform="matrix(.9999,0,0,.9998,285.5454,92.7041)" d="@371" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,242.4618,89.1947)" d="@376" fill="#d5178e"/>
 </g>
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M-78.95-316.754H41.7800V-297.72H-78.95Z" fill="#ffffff"/>
 <path transform="matrix(.9999,0,0,.9998,161.9998,42.4748)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M0 0H120.73V-19.034H0Z"/>
 <g clip-path="url(#clip_7)">
-<path transform="matrix(.9999,0,0,.9998,271.6882,32.9226)" d="@534" fill="#231f20"/>
-<path transform="matrix(.9999,0,0,.9998,248.6298,34.6611)" d="@527" fill="#231f20"/>
-<path transform="matrix(.9999,0,0,.9998,228.8843,37.1058)" d="@528" fill="#231f20"/>
-<path transform="matrix(.9999,0,0,.9998,222.5942,32.9226)" d="@535" fill="#231f20"/>
-<path transform="matrix(.9999,0,0,.9998,196.4624,34.2701)" d="@530" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,271.6882,32.9226)" d="@360" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,248.6298,34.6611)" d="@355" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,228.8843,37.1058)" d="@356" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,222.5942,32.9226)" d="@361" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,196.4624,34.2701)" d="@358" fill="#231f20"/>
 </g>
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M105.76-317.574H179.4150V-298.54H105.76Z" fill="#ffffff"/>
 <path transform="matrix(.9999,0,0,.9998,346.6982,41.6549)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M0 0H73.655V-19.034H0Z"/>
 <g clip-path="url(#clip_8)">
-<path transform="matrix(.9999,0,0,.9998,400.5100,37.6558)" d="@536" fill="#231f20"/>
+<path transform="matrix(.9999,0,0,.9998,400.5100,37.6558)" d="@362" fill="#231f20"/>
 </g>
 <g clip-path="url(#clip_9)">
 <use xlink:href="#font_10_1" transform="matrix(34.9365,0,0,-21.4692,193.8965,92.2529)" fill="#030404"/>

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { echoPause, flowsInto } from '../src/player'
 import { answer, canQuiz, isOver, stars, startQuiz } from '../src/quiz'
-import { answerClip, boxesOf, clipsFor, rowsOf } from '../src/sequence'
+import { answerClip, boxesOf, clipsFor, nextAudible, opensPage, rowsOf, unitsFrom } from '../src/sequence'
 import { readingDirection, readProgress, readSettings, withHeard, withStars } from '../src/store'
 import type { Page, Unit } from '../src/types'
 
@@ -42,6 +42,21 @@ describe('playing order', () => {
 
   test('uses the last segment as the full answer', () => {
     expect(answerClip(page, 1, 'ar')?.step).toBe(1)
+  })
+
+  test('a long press reads from the box to the end of the page, in order', () => {
+    expect(clipsFor(page, unitsFrom(page, 1), 'ar').map((c) => [c.unit, c.step])).toEqual([[1, 0], [1, 1], [2, 0], [3, 0]])
+    expect(clipsFor(page, unitsFrom(page, 3), 'ar').map((c) => c.unit)).toEqual([3])
+  })
+
+  test('the page counts as heard only if nothing but titles was skipped', () => {
+    const titled: Page = { ...page, u: [cell('', 0, 0, [], { k: 'head' }), cell('', 0, 5, [[0.1, 0.5]], { k: 'title' }), ...page.u] }
+    expect([0, 1, 2, 3].map((index) => opensPage(titled, index))).toEqual([true, true, true, false])
+  })
+
+  test('goes on after a page without a recording, and stops at the last one', () => {
+    const pages = [3, 4, 5, 13].map((n): Page => ({ ...page, n, sound: n !== 4 }))
+    expect([3, 5, 13].map((n) => nextAudible(pages, n))).toEqual([5, 13, undefined])
   })
 
   test('groups boxes by row', () => {

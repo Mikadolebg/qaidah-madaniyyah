@@ -1,4 +1,4 @@
-<!--paths:7d8547411136-->
+<!--paths:62b0536ffe29-->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="481.92" height="680.4" viewBox="0 0 481.92 680.4">
 <defs>
 <clipPath id="clip_1">
@@ -39,8 +39,8 @@
 <g clip-path="url(#clip_1)">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M0 .0000H481.92V680.4001H0Z" fill="#ffffff" fill-rule="evenodd"/>
 </g>
-<path transform="matrix(1,0,0,-1,0,680.4)" d="@20" fill="#ffffff" fill-rule="evenodd"/>
-<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="@20"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" d="M201.6 92.54C201.6 99.09 206.91 104.4 213.46 104.4H456.14C462.69 104.4 468 99.09 468 92.54V45.1C468 38.55 462.69 33.24 456.14 33.24H213.46C206.91 33.24 201.6 38.55 201.6 45.1Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="M201.6 92.54C201.6 99.09 206.91 104.4 213.46 104.4H456.14C462.69 104.4 468 99.09 468 92.54V45.1C468 38.55 462.69 33.24 456.14 33.24H213.46C206.91 33.24 201.6 38.55 201.6 45.1Z"/>
 <g clip-path="url(#clip_2)">
 <use xlink:href="#font_3_47" transform="matrix(27.96,0,0,-27.96,221.95,588.24)"/>
 <use xlink:href="#font_3_68" transform="matrix(27.96,0,0,-27.96,239.7045,588.24)"/>

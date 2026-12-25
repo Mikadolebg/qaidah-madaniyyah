@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { PAGE_LANGS } from '../src/i18n'
 import { dictionaryFile, fillPage, imageNames } from '../src/pageimage'
-import { boxesOf, inEdition } from '../src/sequence'
+import { boxesOf, clipsFor, inEdition, unitsFrom } from '../src/sequence'
 import type { Book, Lang } from '../src/types'
 
 const book = JSON.parse(readFileSync('public/data/book.json', 'utf8')) as Book
@@ -110,5 +110,14 @@ describe('book data', () => {
     expect(silent('en')).toEqual(['92 الشِّتَاءِ'])
     for (const lang of LANGS.filter((l) => l !== 'ar' && l !== 'en'))
       expect(silent(lang), lang).toEqual(['91 وَالشَّجَرُ', '91 وَالصَّيْفِ', '91 وَالنَّاسِ', '92 الشِّتَاءِ'])
+  })
+
+  test('from any box, reading starts with that box and never goes back', () => {
+    for (const p of book.pages)
+      p.u.forEach((unit, index) => {
+        if (!unit.a.length || !inEdition(unit, 'ar')) return
+        const clips = clipsFor(p, unitsFrom(p, index), 'ar')
+        expect(clips[0].unit, `page ${p.n} ${unit.tx}`).toBe(index)
+      })
   })
 })

@@ -38,10 +38,10 @@ describe('page image', () => {
 
   test('frees the oldest pages and knows the files of the others', async () => {
     const { piecesInUse } = await import('../src/pageimage')
-    for (const page of [1, 2, 3, 4, 5]) await pageImage('fr', page)
+    for (const page of [1, 2, 3, 4, 5, 6, 7, 8, 9]) await pageImage('fr', page)
     await Promise.resolve()
     expect(revoked).toEqual(['blob:1'])
-    expect(piecesInUse().filter((url) => url.endsWith('.svg'))).toEqual(['./pages/fr/002.svg', './pages/fr/003.svg', './pages/fr/004.svg', './pages/fr/005.svg'])
+    expect(piecesInUse().filter((url) => url.endsWith('.svg'))).toEqual([2, 3, 4, 5, 6, 7, 8, 9].map((page) => `./pages/fr/00${page}.svg`))
     expect(piecesInUse()).toContain('./pages/fr/paths.abcdefabcdef.json')
   })
 

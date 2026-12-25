@@ -10,7 +10,7 @@ import type { Lang } from './types'
  * Names are content hashes. After a site update, an old page cannot be completed
  * with new outlines, which would show the wrong letters.
  */
-const KEPT_PAGES = 4
+const KEPT_PAGES = 8
 
 interface Assembled {
   readonly url: string

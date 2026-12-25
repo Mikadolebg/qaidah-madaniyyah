@@ -32,6 +32,7 @@ For the 16 editions added later (PDFs in `books/`):
 | `boxes17.py`, `merge17.py` | boxes specific to each edition, added to `book.json` |
 | `checktitles.py` | check: titles and labels at the right height in every edition |
 | `assets17.py` | writes `public/pages/` for the 19 editions |
+| `ownpaths.py` | puts the outlines that only one page uses into that page, so that the first page loads faster |
 
 The last review compared 4,117 sounds with their transcripts, and 94.2% matched. Most of the others are single letters that Whisper hears badly.
 

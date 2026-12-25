@@ -153,7 +153,7 @@ export function settingsForm(settings: Settings, { change, chooseAppLang, choose
       stepper({ label: t.silence, less: t.shorter, more: t.longer, value: settings.silence, ...SILENCE, presets: SILENCE_SHORTCUTS, format: multiple, change: (silence) => change({ silence }) }),
       stepper({ label: t.times, less: t.less, more: t.more, value: settings.times, min: 1, max: MAX_TIMES, step: 1, format: String, change: (times) => change({ times }) }),
       toggle(t.repeat, t.repeatHelp, settings.echo, (echo) => change({ echo })),
-      toggle(t.autoTurn, '', settings.autoTurn, (autoTurn) => change({ autoTurn })),
+      toggle(t.autoTurn, t.holdHelp, settings.autoTurn, (autoTurn) => change({ autoTurn })),
     ),
     ...(updates ? [section(t.updates, toggle(t.autoUpdate, t.autoUpdateHelp, settings.autoUpdate, (autoUpdate) => change({ autoUpdate })), updates)] : []),
     section(t.privacy,

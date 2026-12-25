@@ -1,4 +1,4 @@
-<!--paths:ddc650b88cea-->
+<!--paths:7f5219ac8460-->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="481.89" height="680.315" viewBox="0 0 481.89 680.315">
 <defs>
 <clipPath id="clip_1">
@@ -10,48 +10,48 @@
 <clipPath id="clip_4">
 <path transform="matrix(1,0,0,-1,0,680.315)" d="M0 0H481.89V680.315H0Z"/>
 </clipPath>
-<path id="font_5_19" d="@140"/>
-<path id="font_5_17" d="@248"/>
+<path id="font_5_19" d="@117"/>
+<path id="font_5_17" d="@214"/>
 <clipPath id="clip_6">
 <path transform="matrix(1,0,0,-1,0,680.315)" d="M0 0H481.89V680.315H0Z"/>
 </clipPath>
-<path id="font_7_190" d="@190"/>
-<path id="font_7_203" d="@191"/>
-<path id="font_7_194" d="@201"/>
-<path id="font_7_192" d="@315"/>
-<path id="font_7_101" d="@558"/>
+<path id="font_7_190" d="@161"/>
+<path id="font_7_203" d="@162"/>
+<path id="font_7_194" d="@172"/>
+<path id="font_7_192" d="@258"/>
+<path id="font_7_101" d="@379"/>
 <path id="font_7_3" d=""/>
-<path id="font_7_90" d="@197"/>
-<path id="font_7_93" d="@251"/>
-<path id="font_7_195" d="@539"/>
-<path id="font_7_89" d="@192"/>
-<path id="font_7_128" d="@250"/>
-<path id="font_7_188" d="@252"/>
-<path id="font_7_197" d="@233"/>
-<path id="font_7_127" d="@193"/>
-<path id="font_7_123" d="@194"/>
-<path id="font_7_124" d="@144"/>
-<path id="font_7_140" d="@262"/>
-<path id="font_7_165" d="@232"/>
-<path id="font_7_193" d="@292"/>
-<path id="font_7_117" d="@317"/>
+<path id="font_7_90" d="@168"/>
+<path id="font_7_93" d="@217"/>
+<path id="font_7_195" d="@365"/>
+<path id="font_7_89" d="@163"/>
+<path id="font_7_128" d="@216"/>
+<path id="font_7_188" d="@218"/>
+<path id="font_7_197" d="@201"/>
+<path id="font_7_127" d="@164"/>
+<path id="font_7_123" d="@165"/>
+<path id="font_7_124" d="@121"/>
+<path id="font_7_140" d="@227"/>
+<path id="font_7_165" d="@200"/>
+<path id="font_7_193" d="@241"/>
+<path id="font_7_117" d="@260"/>
 <clipPath id="clip_8">
 <path transform="matrix(1,0,0,-1,0,680.315)" d="M0 0H481.89V680.315H0Z"/>
 </clipPath>
-<path id="font_7_186" d="@195"/>
-<path id="font_7_110" d="@318"/>
-<path id="font_7_97" d="@263"/>
-<path id="font_7_91" d="@203"/>
+<path id="font_7_186" d="@166"/>
+<path id="font_7_110" d="@261"/>
+<path id="font_7_97" d="@228"/>
+<path id="font_7_91" d="@174"/>
 <clipPath id="clip_9">
 <path transform="matrix(1,0,0,-1,0,680.315)" d="M0 0H481.89V680.315H0Z"/>
 </clipPath>
-<path id="font_10_329" d="@258"/>
+<path id="font_10_329" d="@223"/>
 <path id="font_10_343" d="@60"/>
 <path id="font_10_249" d="@59"/>
 <path id="font_10_744" d=""/>
-<path id="font_10_285" d="@274"/>
+<path id="font_10_285" d="@232"/>
 <path id="font_10_281" d="@69"/>
-<path id="font_10_277" d="@208"/>
+<path id="font_10_277" d="@179"/>
 <clipPath id="clip_11">
 <path transform="matrix(1,0,0,-1,0,680.315)" d="M0 0H481.89V680.315H0Z"/>
 </clipPath>
@@ -63,21 +63,21 @@
 <path id="font_10_336" d="@64"/>
 <path id="font_10_350" d="@51"/>
 <path id="font_10_718" d="M.0693 .0898-.1000 .0029-.0903 .0507 .0791 .1367 .0693 .0898Z"/>
-<path id="font_10_260" d="@205"/>
+<path id="font_10_260" d="@176"/>
 <path id="font_10_272" d="@71"/>
-<path id="font_10_319" d="@559"/>
-<path id="font_10_748" d="@286"/>
-<path id="font_10_282" d="@245"/>
+<path id="font_10_319" d="@380"/>
+<path id="font_10_748" d="@235"/>
+<path id="font_10_282" d="@212"/>
 <path id="font_10_729" d="@65"/>
-<path id="font_10_341" d="@235"/>
+<path id="font_10_341" d="@203"/>
 <path id="font_10_340" d="@70"/>
 <path id="font_10_253" d="@78"/>
 <path id="font_10_278" d="@0"/>
-<path id="font_10_368" d="@207"/>
-<path id="font_10_292" d="@259"/>
-<path id="font_10_259" d="@295"/>
-<path id="font_10_317" d="@234"/>
-<path id="font_10_271" d="@289"/>
+<path id="font_10_368" d="@178"/>
+<path id="font_10_292" d="@224"/>
+<path id="font_10_259" d="@244"/>
+<path id="font_10_317" d="@202"/>
+<path id="font_10_271" d="@238"/>
 </defs>
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M-240.96-340.199H240.959V340.1999H-240.96Z" fill="#ffffff"/>
 <path transform="matrix(.9999,0,0,.9998,240.9448,340.1575)" d="M-240.96-340.199H240.92V340.1750H-240.96Z" fill="#ffffff"/>

@@ -53,7 +53,7 @@ Somali, Amharic, Pashto, Kyrgyz and Kurdish are the translations that most need 
 Sixteen of the editions share the layout of the French one and nearly all its images. To avoid storing anything twice:
 
 - `public/pages/<lang>/NNN.svg` is the page, with references;
-- `public/pages/<lang>/paths.<hash>.json` holds the long outlines of that edition (letters, ornaments);
+- `public/pages/<lang>/paths.<hash>.json` holds the long outlines that several pages of that edition share (letters, ornaments);
 - `public/pages/shared/<hash>.webp` holds the images shared by all editions.
 
 `src/pageimage.ts` puts the page back together when it is shown. The touch areas of a translation are those of the French edition, except for the boxes listed for that edition in `book.json`. Two editions share an image only if no ink stroke is missing from either (`tools/inkcheck.py`).

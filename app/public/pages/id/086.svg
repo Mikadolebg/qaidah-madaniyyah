@@ -1,4 +1,4 @@
-<!--paths:da73bb49c316-->
+<!--paths:d3a6e0d42296-->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="481.92" height="680.4" viewBox="0 0 481.92 680.4">
 <defs>
 <clipPath id="clip_1">
@@ -10,61 +10,61 @@
 <clipPath id="clip_4">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_5_350" d="@242"/>
-<path id="font_5_348" d="@156"/>
+<path id="font_5_350" d="@196"/>
+<path id="font_5_348" d="@119"/>
 <clipPath id="clip_6">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_7_51" d="@129"/>
-<path id="font_7_72" d="@130"/>
-<path id="font_7_79" d="@131"/>
-<path id="font_7_68" d="@121"/>
-<path id="font_7_77" d="@132"/>
-<path id="font_7_85" d="@133"/>
-<path id="font_7_81" d="@126"/>
+<path id="font_7_51" d="@92"/>
+<path id="font_7_72" d="@93"/>
+<path id="font_7_79" d="@94"/>
+<path id="font_7_68" d="@84"/>
+<path id="font_7_77" d="@95"/>
+<path id="font_7_85" d="@96"/>
+<path id="font_7_81" d="@89"/>
 <path id="font_7_3" d=""/>
 <clipPath id="clip_8">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_7_46" d="@120"/>
-<path id="font_7_80" d="@134"/>
-<path id="font_7_83" d="@254"/>
-<path id="font_7_87" d="@138"/>
+<path id="font_7_46" d="@83"/>
+<path id="font_7_80" d="@97"/>
+<path id="font_7_83" d="@206"/>
+<path id="font_7_87" d="@101"/>
 <clipPath id="clip_9">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_7_38" d="@380"/>
-<path id="font_7_82" d="@422"/>
-<path id="font_7_75" d="@124"/>
+<path id="font_7_38" d="@277"/>
+<path id="font_7_82" d="@303"/>
+<path id="font_7_75" d="@87"/>
 <clipPath id="clip_10">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_7_48" d="@125"/>
-<path id="font_7_69" d="@135"/>
-<path id="font_7_70" d="@136"/>
+<path id="font_7_48" d="@88"/>
+<path id="font_7_69" d="@98"/>
+<path id="font_7_70" d="@99"/>
 <clipPath id="clip_11">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_7_76" d="@122"/>
+<path id="font_7_76" d="@85"/>
 <clipPath id="clip_12">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_13_48" d="@57"/>
-<path id="font_13_40" d="@174"/>
-<path id="font_13_37" d="@117"/>
-<path id="font_13_36" d="@75"/>
-<path id="font_13_38" d="@170"/>
+<path id="font_13_48" d="@32"/>
+<path id="font_13_40" d="@137"/>
+<path id="font_13_37" d="@80"/>
+<path id="font_13_36" d="@43"/>
+<path id="font_13_38" d="@133"/>
 <path id="font_13_3" d=""/>
-<path id="font_13_46" d="@145"/>
-<path id="font_13_55" d="@118"/>
+<path id="font_13_46" d="@108"/>
+<path id="font_13_55" d="@81"/>
 <clipPath id="clip_14">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
 <clipPath id="clip_15">
 <path transform="matrix(1,0,0,-1,0,680.4)" d="M.0000 0H481.92V680.4H.0000Z" clip-rule="evenodd"/>
 </clipPath>
-<path id="font_13_54" d="@65"/>
-<path id="font_13_47" d="@283"/>
+<path id="font_13_54" d="@33"/>
+<path id="font_13_47" d="@232"/>
 </defs>
 <g>
 <g clip-path="url(#clip_1)">
@@ -75,8 +75,8 @@
 <image id="image_3" width="1004" height="1417" xlink:href="@975d744e197a" preserveAspectRatio="none"/>
 </g>
 </g>
-<path transform="matrix(1,0,0,-1,0,680.4)" d="@425" fill="#ffffff" fill-rule="evenodd"/>
-<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="@425"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" d="@306" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,680.4)" stroke-width="1" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#ffffff" d="@306"/>
 <g clip-path="url(#clip_4)">
 <use xlink:href="#font_5_350" transform="matrix(9.96,0,0,-9.96,235.51,650.6880)"/>
 <use xlink:href="#font_5_348" transform="matrix(9.96,0,0,-9.96,240.5499,650.6880)"/>

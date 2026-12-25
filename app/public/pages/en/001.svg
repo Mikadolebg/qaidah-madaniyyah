@@ -1,41 +1,41 @@
-<!--paths:1d2bc6a2d3cf-->
+<!--paths:50b7414aa14b-->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="481.89" height="680.315" viewBox="0 0 481.89 680.315">
 <defs>
-<path id="font_1_206" d="@0"/>
+<path id="font_1_206" d="M.3139 .1284C.3139 .0415 .3041-.0019 .2846-.0019 .2752-.0019 .2643 .0296 .2519 .0927 .2444 .1324 .2366 .1722 .2285 .2119 .2112 .2646 .1844 .3216 .1479 .3828 .1479 .3834 .1479 .3859 .1479 .3901 .1479 .4002 .1538 .4226 .1655 .4575 .1772 .4923 .1865 .5097 .1933 .5097 .2001 .5097 .2088 .5009 .2192 .4833 .2823 .3772 .3139 .2589 .3139 .1284Z"/>
 <clipPath id="clip_2">
 <path transform="matrix(1,0,0,-1,0,680.315)" d="M0 0H481.89V680.315H0Z"/>
 </clipPath>
-<path id="font_3_36" d="@1"/>
-<path id="font_3_79" d="@2"/>
+<path id="font_3_36" d="@0"/>
+<path id="font_3_79" d="@1"/>
 <path id="font_3_16" d="M.3090 .1796H.0244V.2812H.3090V.1796Z"/>
-<path id="font_3_52" d="@3"/>
-<path id="font_3_407" d="@4"/>
-<path id="font_3_181" d="@5"/>
-<path id="font_3_76" d="@6"/>
-<path id="font_3_71" d="@7"/>
-<path id="font_3_68" d="@8"/>
-<path id="font_3_75" d="@9"/>
-<path id="font_3_48" d="@10"/>
-<path id="font_3_81" d="@11"/>
-<path id="font_3_92" d="@12"/>
-<path id="font_4_55" d="@13"/>
-<path id="font_4_72" d="@14"/>
-<path id="font_4_68" d="@15"/>
-<path id="font_4_70" d="@16"/>
-<path id="font_4_75" d="@17"/>
-<path id="font_4_76" d="@18"/>
-<path id="font_4_81" d="@19"/>
-<path id="font_4_74" d="@20"/>
+<path id="font_3_52" d="@2"/>
+<path id="font_3_407" d="@3"/>
+<path id="font_3_181" d="@4"/>
+<path id="font_3_76" d="@5"/>
+<path id="font_3_71" d="@6"/>
+<path id="font_3_68" d="@7"/>
+<path id="font_3_75" d="@8"/>
+<path id="font_3_48" d="@9"/>
+<path id="font_3_81" d="@10"/>
+<path id="font_3_92" d="@11"/>
+<path id="font_4_55" d="@12"/>
+<path id="font_4_72" d="@13"/>
+<path id="font_4_68" d="@14"/>
+<path id="font_4_70" d="@15"/>
+<path id="font_4_75" d="@16"/>
+<path id="font_4_76" d="@17"/>
+<path id="font_4_81" d="@18"/>
+<path id="font_4_74" d="@19"/>
 <path id="font_4_3" d=""/>
-<path id="font_4_36" d="@21"/>
-<path id="font_4_85" d="@22"/>
-<path id="font_4_69" d="@23"/>
-<path id="font_4_53" d="@24"/>
-<path id="font_4_71" d="@25"/>
-<path id="font_4_73" d="@26"/>
-<path id="font_4_82" d="@27"/>
-<path id="font_4_37" d="@28"/>
-<path id="font_4_86" d="@29"/>
+<path id="font_4_36" d="@20"/>
+<path id="font_4_85" d="@21"/>
+<path id="font_4_69" d="@22"/>
+<path id="font_4_53" d="@23"/>
+<path id="font_4_71" d="@24"/>
+<path id="font_4_73" d="@25"/>
+<path id="font_4_82" d="@26"/>
+<path id="font_4_37" d="@27"/>
+<path id="font_4_86" d="@28"/>
 </defs>
 <g>
 <use xlink:href="#font_1_206" transform="matrix(12,0,0,-12,238.061,646.6414)" fill="#231f20"/>

@@ -26,7 +26,7 @@ export default defineConfig({
   base: './',
   build: { target: 'es2022' },
   // the Android project holds a copy of the whole site: watching it slows everything down
-  server: { watch: { ignored: ['**/android/**', '**/dist/**', '**/tools/**'] } },
+  server: { watch: { ignored: ['**/android/**', '**/dist/**', '**/tools/**', '**/.site.git/**'] } },
   plugins: [serviceWorker()],
   // some tests read the 19 editions: slow when the computer is busy, but not wrong
   test: { environment: 'jsdom', testTimeout: 120_000 },

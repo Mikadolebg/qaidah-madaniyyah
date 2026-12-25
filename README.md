@@ -4,9 +4,11 @@ Learn to read Arabic by tapping a letter and hearing it.
 
 ![Three screens of the app: a page with one letter highlighted, the quiz, and the table of contents](docs/screenshots.png)
 
-This Android app holds all 100 pages of *Al-Qaidah Al-Madaniyyah*, a reading book for beginners by Sheikh Abd al-Muhsin al-Qasim, imam at the Prophet's Mosque in Madinah. It is the textbook used in the study circles of the two holy mosques, in Makkah and Madinah. The pages look the same as in print, except that you can tap a letter, a word or a line and hear it read.
+This website and Android app hold all 100 pages of *Al-Qaidah Al-Madaniyyah*, a reading book for beginners by Sheikh Abd al-Muhsin al-Qasim, imam at the Prophet's Mosque in Madinah. It is the textbook used in the study circles of the two holy mosques, in Makkah and Madinah. The pages look the same as in print, except that you can tap a letter, a word or a line and hear it read.
 
 You don't need to know any Arabic. The book starts with the 28 letters, adds the vowels one at a time, then moves on to whole words and the reading signs used in the Quran.
+
+**[Open the website](https://mikadolebg.github.io/rules-of-medina/)** (nothing to install, on a phone, a tablet or a computer)
 
 **[Download for Android](https://github.com/Mikadolebg/qaidah-madaniyyah/releases/latest/download/qaidah-madaniyyah.apk)** (free, 137 MB, Android 7 or later)
 

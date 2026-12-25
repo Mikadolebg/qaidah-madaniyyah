@@ -6,6 +6,8 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   backgroundColor: '#dce7d4',
   zoomEnabled: true,
+  // otherwise the update requests would keep GitHub's cookies, which recognise a visitor
+  plugins: { CapacitorCookies: { disabled: true } },
 }
 
 export default config

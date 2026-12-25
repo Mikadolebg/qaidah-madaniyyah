@@ -48,6 +48,14 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+    // given by scripts/checkupdate.mjs to ReleaseTest
+    testOptions {
+        unitTests.all {
+            systemProperty 'qaidah.published', project.findProperty('qaidahPublished') ?: ''
+            systemProperty 'qaidah.release', project.findProperty('qaidahRelease') ?: ''
+            systemProperty 'qaidah.bytes', project.findProperty('qaidahBytes') ?: ''
+        }
+    }
 }
 
 repositories {
@@ -63,6 +71,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    testGithubImplementation "com.android.tools.build:apksig:${com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION}"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')

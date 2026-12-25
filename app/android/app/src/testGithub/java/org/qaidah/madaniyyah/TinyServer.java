@@ -57,9 +57,11 @@ final class TinyServer implements Closeable {
         } else if (path.equals("/apk")) {
             int request = ranges.size();
             ranges.add(range);
-            int from = range == null || !canResume ? 0 : Integer.parseInt(range.replaceAll("\\D", ""));
-            int length = content.length - from;
-            out.write(("HTTP/1.1 " + (from > 0 ? "206 Partial Content" : "200 OK") + "\r\nContent-Length: " + length + "\r\nConnection: close\r\n\r\n").getBytes());
+            boolean partial = range != null && canResume;
+            String[] bounds = partial ? range.substring("bytes=".length()).split("-") : new String[] { "0" };
+            int from = Integer.parseInt(bounds[0]);
+            int length = (bounds.length > 1 ? Integer.parseInt(bounds[1]) + 1 : content.length) - from;
+            out.write(("HTTP/1.1 " + (partial ? "206 Partial Content" : "200 OK") + "\r\nContent-Length: " + length + "\r\nConnection: close\r\n\r\n").getBytes());
             out.write(content, from, request < cuts.length ? Math.min(cuts[request], length) : length);
         } else {
             out.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes());

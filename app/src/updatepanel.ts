@@ -1,12 +1,12 @@
 import { h, redraw } from './dom'
 import { textOf, type AppLang } from './i18n'
 import { closeSheet } from './sheets'
-import type { Release, Updates, UpdateState } from './updates'
+import type { Offer, Updates, UpdateState } from './updates'
 
 const BYTES_PER_MB = 1_000_000
 
-function sizeText(release: Release, ui: AppLang): string {
-  return new Intl.NumberFormat(`${ui}-u-nu-latn`, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 0 }).format(release.size / BYTES_PER_MB)
+function sizeText(release: Offer, ui: AppLang): string {
+  return new Intl.NumberFormat(`${ui}-u-nu-latn`, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 0 }).format(Math.ceil(release.download / BYTES_PER_MB))
 }
 
 function message(state: UpdateState, ui: AppLang): string {

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { updatePanel } from '../src/updatepanel'
 import { isNewer, readRelease, Updates, type UpdaterPlugin, type UpdateState } from '../src/updates'
 
 const sha256 = 'a'.repeat(64)
@@ -51,6 +52,18 @@ describe('update', () => {
     await updates.install()
     expect(steps).toEqual(['checking', 'available', 'downloading', 'ready', 'installing', 'ready'])
     expect(plugin.install).toHaveBeenCalledWith({ version: '1.0.1' })
+  })
+
+  test('announces what is really downloaded, or the whole app when Android cannot tell', async () => {
+    plugin.prepared.mockResolvedValue({ ready: false, download: 3_100_000 })
+    await updates.check()
+    expect(plugin.prepared).toHaveBeenCalledWith({ version: '1.0.1', size: 141_000_000 })
+    expect(updatePanel(updates, 'en').querySelector('button')?.textContent).toBe('Download (4 MB)')
+    await updates.download()
+    expect(plugin.download).toHaveBeenCalledWith({ version: '1.0.1', size: 141_000_000, sha256, download: 3_100_000, wifiOnly: false })
+    plugin.prepared.mockResolvedValue({ ready: false })
+    await updates.check()
+    expect(updatePanel(updates, 'en').querySelector('button')?.textContent).toBe('Download (141 MB)')
   })
 
   test('says when everything is up to date', async () => {

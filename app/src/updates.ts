@@ -7,11 +7,16 @@ export interface Release {
   readonly sha256: string
 }
 
+/** Version on offer. The installed app already has most of it, so less than its size is downloaded. */
+export interface Offer extends Release {
+  readonly download: number
+}
+
 /** Android side. Missing from the website and the Google Play build, which update in other ways. */
 export interface UpdaterPlugin {
   latest(): Promise<{ manifest: string; metered: boolean }>
-  prepared(options: { version: string }): Promise<{ ready: boolean }>
-  download(options: Release & { wifiOnly: boolean }): Promise<void>
+  prepared(options: { version: string; size: number }): Promise<{ ready: boolean; download?: number }>
+  download(options: Offer & { wifiOnly: boolean }): Promise<void>
   install(options: { version: string }): Promise<void>
   addListener(event: 'progress', listener: (progress: { percent: number }) => void): Promise<unknown>
   addListener(event: 'failed', listener: () => void): Promise<unknown>
@@ -19,9 +24,9 @@ export interface UpdaterPlugin {
 
 export type UpdateState =
   | { readonly step: 'idle' | 'checking' | 'current' }
-  | { readonly step: 'available' | 'ready' | 'installing' | 'forbidden'; readonly release: Release }
-  | { readonly step: 'downloading'; readonly release: Release; readonly percent: number }
-  | { readonly step: 'error'; readonly release?: Release }
+  | { readonly step: 'available' | 'ready' | 'installing' | 'forbidden'; readonly release: Offer }
+  | { readonly step: 'downloading'; readonly release: Offer; readonly percent: number }
+  | { readonly step: 'error'; readonly release?: Offer }
 
 export const updater = registerPlugin<UpdaterPlugin>('Updater')
 
@@ -82,7 +87,7 @@ export class Updates {
       if (this.current.step === 'available' && !metered) await this.fetch(this.current.release, true)
     } catch (error) {
       console.warn('Automatic update postponed', error)
-      const { release } = this.current as { release?: Release }
+      const { release } = this.current as { release?: Offer }
       if (release) this.set({ step: 'available', release })
       else this.set(before.step === 'available' || before.step === 'ready' ? before : { step: 'idle' })
     }
@@ -119,23 +124,23 @@ export class Updates {
   private async look(): Promise<boolean> {
     this.set({ step: 'checking' })
     const { manifest, metered } = await this.plugin.latest()
-    const release = readRelease(manifest)
-    if (!isNewer(release.version, this.installed)) {
+    const published = readRelease(manifest)
+    if (!isNewer(published.version, this.installed)) {
       this.set({ step: 'current' })
       return metered
     }
-    const { ready } = await this.plugin.prepared({ version: release.version })
-    this.set({ step: ready ? 'ready' : 'available', release })
+    const { ready, download = published.size } = await this.plugin.prepared({ version: published.version, size: published.size })
+    this.set({ step: ready ? 'ready' : 'available', release: { ...published, download } })
     return metered
   }
 
-  private async fetch(release: Release, wifiOnly: boolean): Promise<void> {
+  private async fetch(release: Offer, wifiOnly: boolean): Promise<void> {
     this.set({ step: 'downloading', release, percent: 0 })
     await this.plugin.download({ ...release, wifiOnly })
     this.set({ step: 'ready', release })
   }
 
-  private fail(message: string, error: unknown, release?: Release): void {
+  private fail(message: string, error: unknown, release?: Offer): void {
     console.error(message, error)
     this.set({ step: 'error', release })
   }

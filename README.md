@@ -31,6 +31,8 @@ Open the downloaded file on your phone. Android asks for permission the first ti
 
 When it starts, it asks GitHub whether there is a newer version and downloads it over Wi-Fi. It never installs one until you say so, and you can turn the check off in the settings.
 
+The app has no account, no ads and no tracking. If an update goes wrong, it downloads a tiny file from GitHub so that the download counter there goes up by one. That tells us there is a problem to fix, but not whose phone it was.
+
 ## Found a mistake?
 
 The recordings were matched to the boxes by software, then checked. If a box plays the wrong sound, [open an issue](https://github.com/Mikadolebg/qaidah-madaniyyah/issues) with the page number and the word. That is the most useful thing you can report.

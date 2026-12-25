@@ -1,6 +1,6 @@
 {
   "name": "qaidah-madaniyyah",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
     "test": "vitest run",
     "android": "npm run build && npx cap sync android",
     "apk": "npm run android && cd android && .\\gradlew.bat clean assembleGithubDebug",
-    "release": "node scripts/release.mjs"
+    "release": "node scripts/release.mjs",
+    "problems": "node scripts/problems.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.2",

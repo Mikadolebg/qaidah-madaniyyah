@@ -7,6 +7,7 @@ import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -46,7 +47,7 @@ public class DownloadTest {
     }
 
     private void fetch(String path) throws IOException {
-        Download.file(server.url(path), target, content.length, sha256, () -> true, (done) -> {});
+        Download.file(server.url(path), target, sha256, Recipe.whole(content.length), () -> true, (done, total) -> {});
     }
 
     @Test
@@ -82,8 +83,8 @@ public class DownloadTest {
 
     @Test
     public void refusesAndDeletesADifferentFile() {
-        assertThrows(IOException.class, () -> Download.file(server.url("/apk"), target, content.length, sha256.replace(sha256.charAt(0), 'z'), () -> true, (done) -> {}));
-        assertThrows(IOException.class, () -> Download.file(server.url("/apk"), target, content.length - 10, sha256, () -> true, (done) -> {}));
+        assertThrows(IOException.class, () -> Download.file(server.url("/apk"), target, sha256.replace(sha256.charAt(0), 'z'), Recipe.whole(content.length), () -> true, (done, total) -> {}));
+        assertThrows(IOException.class, () -> Download.file(server.url("/apk"), target, sha256, Recipe.whole(content.length - 10), () -> true, (done, total) -> {}));
         assertFalse(target.exists());
         assertFalse(new File(target.getPath() + ".part").exists());
     }
@@ -100,7 +101,7 @@ public class DownloadTest {
     public void stopsWhenWifiDrops() throws IOException {
         server.cuts = new int[] { 100_000 };
         int[] asked = { 0 };
-        assertThrows(IOException.class, () -> Download.file(server.url("/apk"), target, content.length, sha256, () -> asked[0]++ == 0, (done) -> {}));
+        assertThrows(IOException.class, () -> Download.file(server.url("/apk"), target, sha256, Recipe.whole(content.length), () -> asked[0]++ == 0, (done, total) -> {}));
         assertEquals(1, server.ranges.size());
         assertEquals(100_000, new File(target.getPath() + ".part").length()); // the rest will resume from there
     }
@@ -108,14 +109,14 @@ public class DownloadTest {
     @Test
     public void reportsProgress() throws IOException {
         List<Long> seen = new ArrayList<>();
-        Download.file(server.url("/apk"), target, content.length, sha256, () -> true, seen::add);
+        Download.file(server.url("/apk"), target, sha256, Recipe.whole(content.length), () -> true, (done, total) -> seen.add(done));
         assertEquals(Long.valueOf(content.length), seen.get(seen.size() - 1));
     }
 
     @Test
-    public void readsASmallTextButRefusesALargeOne() throws IOException {
-        assertEquals("{\"version\":\"1.0.1\"}", Download.text(server.url("/text")));
-        assertThrows(IOException.class, () -> Download.text(server.url("/apk")));
-        assertThrows(IOException.class, () -> Download.text(server.url("/absent")));
+    public void readsASmallFileButRefusesALargeOne() throws IOException {
+        assertEquals("{\"version\":\"1.0.1\"}", new String(Download.small(server.url("/text"), 100)));
+        assertThrows(IOException.class, () -> Download.small(server.url("/apk"), 100));
+        assertThrows(FileNotFoundException.class, () -> Download.small(server.url("/absent"), 100));
     }
 }

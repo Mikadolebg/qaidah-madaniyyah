@@ -56,7 +56,7 @@ describe('panel sides', () => {
 
 describe('updates in settings', () => {
   const actions = { change: () => {}, chooseAppLang: () => {}, choosePageLang: () => {} }
-  const release = { version: '1.0.1', size: 141_000_000, sha256: 'a'.repeat(64) }
+  const release = { version: '1.0.1', size: 141_000_000, sha256: 'a'.repeat(64), download: 141_000_000 }
   const fake = (state: UpdateState) => ({ state, installed: '1.0.0', check: vi.fn(async () => {}), download: vi.fn(async () => {}), install: vi.fn(async () => {}) })
   const panelOf = (updates: ReturnType<typeof fake>) => updatePanel(updates as unknown as Updates, 'en')
 

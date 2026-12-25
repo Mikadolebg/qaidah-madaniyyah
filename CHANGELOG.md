@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Updates are much smaller. The app keeps what it already has and downloads only what changed, often a few megabytes. This starts with the update after this one: going from 1.0.0 to 1.0.1 still downloads everything.
+- If an update fails, an anonymous counter on GitHub goes up by one, so that the problem can be found and fixed.
+- When it checks for updates, the app no longer keeps GitHub's cookies or sends the model of the phone.
+
 ## 1.0.0
 
 First release.
